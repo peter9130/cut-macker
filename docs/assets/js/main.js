@@ -387,6 +387,192 @@
     });
   }
 
+  /* ---------- Latest GitHub release ---------- */
+
+  const latestHook = document.querySelector(
+    "[data-latest], [data-latest-version], [data-latest-release-page], [data-latest-status]"
+  );
+
+  if (latestHook) {
+    const API = "https://api.github.com/repos/peter9130/cut-macker/releases/latest";
+    const CACHE_KEY = "cm-latest-release-v1";
+    const CACHE_TTL = 10 * 60 * 1000;
+    const RELEASE_PAGE = "https://github.com/peter9130/cut-macker/releases/latest";
+    const statusEl = document.querySelector("[data-latest-status]");
+
+    const setStatus = (text, state) => {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.classList.remove("is-ready", "is-failed");
+      if (state) statusEl.classList.add(state);
+    };
+
+    const isSafeDownload = (url) =>
+      typeof url === "string" &&
+      /^https:\/\/github\.com\/peter9130\/cut-macker\/releases\/download\//.test(url);
+
+    const readCache = () => {
+      try {
+        const raw = window.sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const cached = JSON.parse(raw);
+        if (!cached || !cached.data || !cached.at) return null;
+        return cached;
+      } catch (error) {
+        return null;
+      }
+    };
+
+    const writeCache = (data) => {
+      try {
+        window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
+      } catch (error) {
+        /* private mode / storage disabled */
+      }
+    };
+
+    const fetchLatest = async () => {
+      const response = await fetch(API, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+      return response.json();
+    };
+
+    const detectAutoTarget = async () => {
+      if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return null;
+      if (/Mac/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1) return null;
+      if (window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820) return null;
+
+      const platform =
+        (navigator.userAgentData && navigator.userAgentData.platform) ||
+        navigator.platform ||
+        "";
+
+      if (/Mac/i.test(platform)) {
+        let arch = "";
+        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+          try {
+            const values = await navigator.userAgentData.getHighEntropyValues(["architecture"]);
+            arch = values.architecture || "";
+          } catch (error) {
+            arch = "";
+          }
+        }
+        if (/x86/i.test(arch)) return { key: "mac-x64", label: "下载 Intel Mac 版" };
+        if (/arm/i.test(arch)) return { key: "mac-arm64", label: "下载 macOS 版" };
+        return null;
+      }
+
+      if (/Win/i.test(platform)) return { key: "win-x64", label: "下载 Windows 版" };
+      if (/Linux/i.test(platform)) return { key: "linux-x64", label: "下载 Linux 版" };
+      return null;
+    };
+
+    const formatSize = (bytes) => `${(Number(bytes) / 1048576).toFixed(1)} MB`;
+
+    const applyRelease = async (release) => {
+      const tag = typeof release.tag_name === "string" ? release.tag_name.trim() : "";
+      if (!tag) throw new Error("missing tag_name");
+
+      const version = tag.replace(/^v/i, "");
+      const versionTag = `v${version}`;
+      const assets = Array.isArray(release.assets) ? release.assets : [];
+
+      const findAsset = (pattern) =>
+        assets.find(
+          (asset) =>
+            asset &&
+            pattern.test(asset.name || "") &&
+            isSafeDownload(asset.browser_download_url)
+        ) || null;
+
+      const assetMap = {
+        "mac-arm64": findAsset(/macos-arm64\.zip$/i),
+        "mac-x64": findAsset(/macos-x86_64\.zip$/i),
+        "win-x64": findAsset(/windows-x64\.zip$/i),
+        "linux-x64": findAsset(/linux-x86_64\.tar\.gz$/i),
+        sums: findAsset(/sha256sums\.txt$/i),
+        packaging: findAsset(/readme-packaging\.txt$/i)
+      };
+
+      document.querySelectorAll("[data-latest-version]").forEach((element) => {
+        element.textContent = versionTag;
+      });
+      document.querySelectorAll("[data-latest-version-plain]").forEach((element) => {
+        element.textContent = version;
+      });
+
+      document.querySelectorAll("[data-latest-size]").forEach((element) => {
+        const asset = assetMap[element.dataset.latestSize];
+        if (asset && Number(asset.size) > 0) element.textContent = formatSize(asset.size);
+      });
+
+      document.querySelectorAll("[data-latest]").forEach((link) => {
+        const key = link.dataset.latest;
+        if (key === "auto") return;
+        const asset = assetMap[key];
+        if (asset) link.href = asset.browser_download_url;
+      });
+
+      const auto = await detectAutoTarget();
+      document.querySelectorAll('[data-latest="auto"]').forEach((link) => {
+        const label = link.querySelector("[data-latest-auto-label]");
+        if (!auto || !assetMap[auto.key]) {
+          link.href = body.classList.contains("page-download") ? "#downloads" : "download.html";
+          if (label) label.textContent = "选择下载";
+          return;
+        }
+        link.href = assetMap[auto.key].browser_download_url;
+        if (label) label.textContent = auto.label;
+        link.setAttribute("title", `${auto.label} · ${versionTag}`);
+      });
+
+      const releaseUrl =
+        typeof release.html_url === "string" &&
+        /^https:\/\/github\.com\/peter9130\/cut-macker\/releases\//.test(release.html_url)
+          ? release.html_url
+          : RELEASE_PAGE;
+
+      document.querySelectorAll("[data-latest-release-page]").forEach((link) => {
+        link.href = releaseUrl;
+      });
+
+      setStatus(`最新版本 ${versionTag} · 已同步 GitHub Releases`, "is-ready");
+    };
+
+    (async () => {
+      const cached = readCache();
+
+      if (cached && Date.now() - cached.at < CACHE_TTL) {
+        try {
+          await applyRelease(cached.data);
+          return;
+        } catch (error) {
+          /* try the network instead */
+        }
+      }
+
+      try {
+        const release = await fetchLatest();
+        await applyRelease(release);
+        writeCache(release);
+      } catch (error) {
+        if (cached) {
+          try {
+            await applyRelease(cached.data);
+            setStatus("已使用缓存的最新版本信息", "is-ready");
+            return;
+          } catch (cachedError) {
+            /* fall through */
+          }
+        }
+        setStatus("暂时无法获取最新版本，正在显示已知版本 v0.13.2", "is-failed");
+      }
+    })();
+  }
+
   /* ---------- One scroll pipeline ---------- */
 
   let ticking = false;

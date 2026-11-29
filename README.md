@@ -20,6 +20,8 @@
 | Windows 10/11 x64 | `Cut-Macker-<版本>-Windows-x64.zip`（解压后运行 `Cut-Macker.exe`） |
 | Linux x64 | `Cut-Macker-<版本>-Linux-x86_64.tar.gz`（解压后 `./Cut-Macker/Cut-Macker`） |
 
+> 官网 [cut-macker.zoogle.ltd](https://cut-macker.zoogle.ltd/download.html) 的下载按钮会自动解析 GitHub 最新 Release，并识别当前系统架构。
+
 包由 GitHub Actions 在推送 tag 时自动构建并发布（PyInstaller + 各平台原生 runner），
 详见 [`.github/workflows/release.yml`](.github/workflows/release.yml)；`SHA256SUMS.txt` 可校验下载。
 

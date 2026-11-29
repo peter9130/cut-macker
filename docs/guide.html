@@ -142,18 +142,18 @@
         <section id="install" class="guide-block" data-spy-section>
           <p class="eyebrow"><span>01</span> 安装与启动</p>
           <h2>先让它跑起来。</h2>
-          <p class="guide-lead">macOS 用户可以直接下载打包好的应用；Windows 与 Linux 使用源码运行包，需要 Python 3.9+ 和 PyQt6。</p>
+          <p class="guide-lead">macOS、Windows 与 Linux 都有打包好的原生应用；只有从源码运行时才需要 Python 3.9+ 和 PyQt6。</p>
 
           <div class="guide-choice-grid">
             <a class="choice-card" href="download.html">
               <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
               <strong>macOS 应用</strong>
-              <p>Apple Silicon · 解压即用 · 26.7 MB</p>
+              <p>Apple Silicon / Intel · 解压即用 · 原生包</p>
             </a>
             <a class="choice-card" href="download.html#source">
               <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg></span>
               <strong>源码运行</strong>
-              <p>Python 3.9+ · macOS / Windows / Linux</p>
+              <p>Python 3.9+ · 适合其他架构或自定义构建</p>
             </a>
           </div>
 
@@ -350,7 +350,7 @@ python3 run.py</code></pre>
           <div class="faq-list">
             <details open><summary>需要独立显卡或 OpenGL 吗？</summary><p>不需要。渲染器是自带的 QPainter 3D 管线，不依赖 OpenGL 驱动，因此在 macOS、Windows、Linux 上表现一致。</p></details>
             <details><summary>macOS 提示“无法打开，因为无法验证开发者”？</summary><p>应用做了 ad-hoc 签名但未经过 Apple 公证。在 Finder 中右键应用 →「打开」，或在终端执行 <code>xattr -dr com.apple.quarantine /Applications/Cut-Macker.app</code>。</p></details>
-            <details><summary>Intel Mac 可以用吗？</summary><p>当前打包的 macOS 应用是 arm64（Apple Silicon）。Intel Mac 请使用源码运行包，通过 Python 3.9+ 启动。</p></details>
+            <details><summary>Intel Mac 可以用吗？</summary><p>可以。发布页提供单独的 macOS x86_64 原生包，在下载页选择「Intel」即可；也可以从源码运行。</p></details>
             <details><summary>为什么草图只能在底面？</summary><p>当前版本只支持底面（XZ）草图。任意草图平面、约束、修剪和圆弧都在下一阶段路线图中。</p></details>
             <details><summary>STL 的单位和坐标系是什么？</summary><p>导出为二进制 STL，Z-up、毫米，并保持三角形绕序。内部建模使用 Y-up，导出时会转换。</p></details>
             <details><summary>布尔失败或很慢怎么办？</summary><p>布尔对两个实体的总面数限制为 4,000 面。复杂圆角实体的布尔可能较慢，建议先做布尔，再对结果加圆角等细节。</p></details>

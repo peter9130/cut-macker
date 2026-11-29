@@ -33,6 +33,12 @@ python -m PyInstaller \
 APP="$BUILD/dist/Cut-Macker.app"
 [ -d "$APP" ] || { echo "PyInstaller did not produce $APP" >&2; exit 1; }
 
+# PyInstaller leaves the bundle at 0.0.0 unless the spec says otherwise;
+# stamp the real version before signing so Finder / About show it.
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" "$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${VERSION}" "$APP/Contents/Info.plist" 2>/dev/null \
+    || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${VERSION}" "$APP/Contents/Info.plist"
+
 # Ad-hoc signature: keeps Gatekeeper's "damaged" dialog away; not notarized.
 codesign --force --deep --sign - "$APP"
 codesign --verify --deep --strict "$APP"

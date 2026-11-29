@@ -6,6 +6,13 @@ build-backend = "setuptools.build_meta"
 name = "cut-macker"
 version = "0.15.0"
 description = "A calm, cross-platform 3D design studio with a 123D-inspired, lavender interface."
+license = { text = "GPL-3.0-only" }
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+    "Environment :: X11 Applications :: Qt",
+]
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["PyQt6>=6.5"]

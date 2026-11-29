@@ -6,7 +6,7 @@
 
 ![Cut-Macker 中文圆角窗口](screenshots/cut-macker-window.png)
 
-[![CI](https://github.com/peter9130/cut-macker/actions/workflows/ci.yml/badge.svg)](https://github.com/peter9130/cut-macker/actions/workflows/ci.yml) [![Release](https://github.com/peter9130/cut-macker/actions/workflows/release.yml/badge.svg)](https://github.com/peter9130/cut-macker/actions/workflows/release.yml)
+[![CI](https://github.com/peter9130/cut-macker/actions/workflows/ci.yml/badge.svg)](https://github.com/peter9130/cut-macker/actions/workflows/ci.yml) [![Release](https://github.com/peter9130/cut-macker/actions/workflows/release.yml/badge.svg)](https://github.com/peter9130/cut-macker/actions/workflows/release.yml) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
 > 主图为实际窗口截图叠在桌面底色上的展示，便于看清 16 px 圆角；实际运行时窗口四角为透明。
 
@@ -333,6 +333,12 @@ python3 -m unittest discover -s tests -v
 有问题、想提需求，或者想看看别人怎么用，可以加官方 QQ 群 **1016150102**（Cut-macker官方交流群）：
 
 <img src="docs/assets/img/qq-group.webp" alt="Cut-macker 官方 QQ 群二维码，群号 1016150102" width="240">
+
+## 许可证
+
+本项目以 **GNU General Public License v3.0** 发布，全文见 [LICENSE](LICENSE)。
+
+你可以自由使用、修改和再分发，包括商用；但分发修改后的版本时必须同样以 GPL-3.0 开源并提供对应源代码。安装包内附带同一份 `LICENSE.txt`。
 
 ---
 

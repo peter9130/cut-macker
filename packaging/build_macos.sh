@@ -39,6 +39,9 @@ APP="$BUILD/dist/Cut-Macker.app"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${VERSION}" "$APP/Contents/Info.plist" 2>/dev/null \
     || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${VERSION}" "$APP/Contents/Info.plist"
 
+# GPL-3.0 requires the licence text to travel with the binaries.
+cp "$ROOT/LICENSE" "$APP/Contents/Resources/LICENSE.txt"
+
 # Ad-hoc signature: keeps Gatekeeper's "damaged" dialog away; not notarized.
 codesign --force --deep --sign - "$APP"
 codesign --verify --deep --strict "$APP"
@@ -52,6 +55,7 @@ STAGE="$BUILD/dmg"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/Cut-Macker.app"
+cp "$ROOT/LICENSE" "$STAGE/LICENSE.txt"
 ln -s /Applications "$STAGE/Applications"
 
 rm -f "$DIST/$NAME.dmg"

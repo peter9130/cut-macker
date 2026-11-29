@@ -27,6 +27,9 @@ python -m PyInstaller \
 
 [ -x "$BUILD/dist/Cut-Macker/Cut-Macker" ] || { echo "PyInstaller output missing" >&2; exit 1; }
 
+# GPL-3.0 requires the licence text to travel with the binaries.
+cp "$ROOT/LICENSE" "$BUILD/dist/Cut-Macker/LICENSE.txt"
+
 # Ship a launcher that documents the runtime libraries Qt needs.
 cat > "$BUILD/dist/Cut-Macker/README.txt" <<'EOF'
 Cut-Macker (Linux build)

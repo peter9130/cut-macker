@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QProgressDialog,
     QSizeGrip,
     QVBoxLayout,
     QWidget,
@@ -36,6 +38,7 @@ from .appicon import app_icon
 from .geometry import History, Scene, build_sample_scene, export_stl
 from .sidebar import SidePanel
 from .topbar import TitleBar, TopBar
+from .updater import UpdateInfo, UpdateManager, install_update
 from .viewport import Viewport
 from .widgets import InvisibleSizeGrip, TextButton, Toast, WindowBorder
 
@@ -86,7 +89,7 @@ class InfoDialog(QDialog):
         title.setStyleSheet(
             f"color: {theme.TEXT}; background: transparent; font-size: {theme.fs(17)}; font-weight: 800; letter-spacing: 1.2px;"
         )
-        sub = QLabel("三维设计  ·  v0.14.0 预览版")
+        sub = QLabel("三维设计  ·  v0.15.0 预览版")
         sub.setStyleSheet(
             f"color: {theme.MUTED}; background: transparent; font-size: {theme.fs(8)}; font-weight: 700; letter-spacing: 1.2px;"
         )
@@ -108,7 +111,7 @@ class InfoDialog(QDialog):
                 "一个跨平台的三维建模工作台，界面沿用 123D Design 的操作分区，并改为淡紫色主题。\n\n"
                 "从图元或 2D 草图开始搭建模型，使用移动、旋转、缩放和圆角调整形体，最后导出 STL 用于打印。"
                 "渲染和界面均由 PyQt6 绘制，不依赖 OpenGL，因此 macOS、Windows 和 Linux 上表现一致。\n\n"
-                "v0.14 已补齐草图、拉伸、旋转成型、放样、图案阵列、对齐、布尔运算、抽壳、倒角、三维文字、推拉、分割和按屏幕分辨率自动缩放字体；草图会保留在画布并可显示/清除；其余 123D 功能仍在逐项补全。"
+                "v0.15 已补齐草图、拉伸、旋转成型、放样、图案阵列、对齐、布尔运算、抽壳、倒角、三维文字、推拉、分割和按屏幕分辨率自动缩放字体；草图会保留在画布并可显示/清除；新增自动检查、确认后下载校验并安装更新。"
             )
             body.setWordWrap(True)
             body.setStyleSheet(f"color: {theme.TEXT_SOFT}; font-size: {theme.fs(11)}; line-height: 1.55;")
@@ -136,6 +139,7 @@ class InfoDialog(QDialog):
                 "保留草图可选中、移动、旋转、缩放和再次拉伸",
                 "XYZ 轴向移动/缩放手柄",
                 "草图选中后可直接拖向上轴拉伸",
+                "自动检查更新，确认后下载校验并安装",
                 "撤销 / 重做、复制、材质与 STL 导出",
             ]:
                 row = QHBoxLayout()
@@ -268,6 +272,7 @@ class MainWindow(QMainWindow):
         self.topbar.set_saved(not self.scene.dirty)
         self._update_window_title()
         self._apply_window_shape()
+        self._init_updater()
 
     # ------------------------------------------------------------------
     # Construction
@@ -432,6 +437,7 @@ class MainWindow(QMainWindow):
         clear_action.setEnabled(bool(self.scene.sketches))
         clear_action.triggered.connect(self.viewport.clear_sketches)
         menu.addSeparator()
+        self._action(menu, "检查更新…", "cloud", self.check_updates_manual)
         self._action(menu, "键盘快捷键", "help", self.show_shortcuts)
         self._action(menu, "关于 Cut-Macker", "material", self.show_about)
         menu.addSeparator()
@@ -576,6 +582,116 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------
     # Files
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    # Automatic updates
+    # ------------------------------------------------------------------
+    def _init_updater(self) -> None:
+        self.update_manager = UpdateManager(self)
+        self.update_manager.update_available.connect(self._on_update_available)
+        self.update_manager.check_complete.connect(self._on_update_check_complete)
+        self.update_manager.check_failed.connect(self._on_update_check_failed)
+        self.update_manager.progress.connect(self._on_update_progress)
+        self.update_manager.download_ready.connect(self._on_update_ready)
+        self.update_manager.download_failed.connect(self._on_update_failed)
+        self._update_progress_dialog: QProgressDialog | None = None
+        self._update_prompted_version: str | None = None
+        self._manual_update_check = False
+        headless = os.environ.get("QT_QPA_PLATFORM") in ("offscreen", "minimal")
+        self._auto_update_enabled = not headless and os.environ.get("CUTMACKER_DISABLE_UPDATES") != "1"
+        self._update_timer = QTimer(self)
+        self._update_timer.setInterval(6 * 60 * 60 * 1000)
+        self._update_timer.timeout.connect(lambda: self.update_manager.check(silent=True))
+        if self._auto_update_enabled:
+            QTimer.singleShot(4000, lambda: self.update_manager.check(silent=True))
+            self._update_timer.start()
+
+    def check_updates_manual(self) -> None:
+        self._manual_update_check = True
+        self.toast.show_message("正在检查更新…", "info", 1600)
+        self.update_manager.check(silent=False)
+
+    def _on_update_check_complete(self, info: UpdateInfo | None) -> None:
+        if self._manual_update_check and info is None:
+            self.toast.show_message("当前已是最新版本", "success", 2200)
+        self._manual_update_check = False
+
+    def _on_update_check_failed(self, message: str) -> None:
+        self._manual_update_check = False
+        QMessageBox.warning(self, "检查更新失败", f"无法连接更新服务器。\n\n{message}")
+
+    def _on_update_available(self, info: UpdateInfo) -> None:
+        if self._update_prompted_version == info.version:
+            return
+        self._update_prompted_version = info.version
+        size = info.asset_size / (1024 * 1024)
+        box = QMessageBox(self)
+        box.setWindowTitle("发现新版本")
+        box.setText(f"Cut-Macker {info.version} 已经发布")
+        extra = f"当前版本 {__import__('cutmacker').__version__}  ·  安装包约 {size:.1f} MB"
+        if not getattr(sys, "frozen", False):
+            extra += "\n当前为源码运行模式，下载后会打开更新包所在文件夹。"
+        box.setInformativeText(extra + "\n\n更新会重启应用，请先保存当前项目。")
+        notes = (info.notes or "").strip()
+        if notes:
+            box.setDetailedText(notes[:4000])
+        download = box.addButton("下载并安装", QMessageBox.ButtonRole.AcceptRole)
+        later = box.addButton("稍后", QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(download)
+        box.exec()
+        if box.clickedButton() is not download:
+            return
+        if not self._maybe_save():
+            return
+        self._start_update_download(info)
+
+    def _start_update_download(self, info: UpdateInfo) -> None:
+        dialog = QProgressDialog("正在下载更新…", "取消", 0, 100, self)
+        dialog.setWindowTitle(f"下载 Cut-Macker {info.version}")
+        dialog.setWindowModality(Qt.WindowModality.WindowModal)
+        dialog.setMinimumDuration(0)
+        dialog.setAutoClose(False)
+        dialog.setAutoReset(False)
+        dialog.canceled.connect(self.update_manager.cancel_download)
+        self._update_progress_dialog = dialog
+        dialog.show()
+        self.update_manager.download(info)
+
+    def _on_update_progress(self, done: int, total: int) -> None:
+        dialog = self._update_progress_dialog
+        if dialog is None:
+            return
+        if total > 0:
+            dialog.setMaximum(100)
+            dialog.setValue(min(100, int(done * 100 / total)))
+            dialog.setLabelText(f"正在下载更新… {done / 1048576:.1f} / {total / 1048576:.1f} MB")
+        else:
+            dialog.setMaximum(0)
+            dialog.setLabelText(f"正在下载更新… {done / 1048576:.1f} MB")
+
+    def _on_update_failed(self, message: str) -> None:
+        dialog = self._update_progress_dialog
+        self._update_progress_dialog = None
+        if dialog is not None:
+            dialog.close()
+        QMessageBox.warning(self, "更新失败", message)
+
+    def _on_update_ready(self, payload) -> None:
+        dialog = self._update_progress_dialog
+        self._update_progress_dialog = None
+        if dialog is not None:
+            dialog.close()
+        archive, info = payload
+        ok, message = install_update(archive, info)
+        if ok:
+            self.toast.show_message(message, "success", 4000)
+            QTimer.singleShot(700, QApplication.quit)
+        else:
+            QMessageBox.information(
+                self,
+                "更新包已下载",
+                f"{message}\n\n文件：{archive}\n\n你也可以从 {info.page_url} 手动下载。",
+            )
+
     def _maybe_save(self) -> bool:
         if not self.scene.dirty or not self.scene.objects:
             return True

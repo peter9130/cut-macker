@@ -385,6 +385,24 @@ class HintPill(QWidget):
         )
 
 
+class HiddenHint(QWidget):
+    """Invisible placeholder retained for code paths that used the old hint."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(0, 0)
+        self.hide()
+
+    def set_text(self, _text: str) -> None:
+        return
+
+    def show(self) -> None:
+        super().setVisible(False)
+
+    def setVisible(self, _visible: bool) -> None:
+        super().setVisible(False)
+
+
 # ---------------------------------------------------------------------------
 # Overlay: contextual toolbar
 # ---------------------------------------------------------------------------
@@ -568,6 +586,8 @@ class Viewport(QWidget):
         self._initial_distance = 0.0
         self._axis_drag = None
         self._axis_drag_index = -1
+        self._sketch_pull_drag = None
+        self._sketch_pull_height = 0.0
         self._snap_enabled = True
         self._snap_step = 1.0
         self._units = "mm"
@@ -638,7 +658,7 @@ class Viewport(QWidget):
         self.snap_chip.clicked.connect(self._show_snap_menu)
         self.units_chip = OverlayChip("单位", "mm", self, theme.px(82))
         self.units_chip.clicked.connect(self._show_units_menu)
-        self.hint = HintPill(self)
+        self.hint = HiddenHint(self)
         self.hint.set_text(self._default_hint())
 
         self.context = ContextToolbar(self)
@@ -1352,12 +1372,17 @@ class Viewport(QWidget):
             painter.drawLine(a, b)
             ux, uy = item["unit"].x(), item["unit"].y()
             px, py = -uy, ux
-            tip = QPointF(b.x() + ux * 1.5, b.y() + uy * 1.5)
-            p1 = QPointF(b.x() - ux * 9 + px * 4.5, b.y() - uy * 9 + py * 4.5)
-            p2 = QPointF(b.x() - ux * 9 - px * 4.5, b.y() - uy * 9 - py * 4.5)
-            painter.setBrush(color)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.drawPolygon(QPolygonF([tip, p1, p2]))
+            if self._transform_tool == "scale":
+                painter.setBrush(color)
+                painter.setPen(QPen(QColor(255, 255, 255, 230), 1.1))
+                painter.drawRect(QRectF(b.x() - 5, b.y() - 5, 10, 10))
+            else:
+                tip = QPointF(b.x() + ux * 1.5, b.y() + uy * 1.5)
+                p1 = QPointF(b.x() - ux * 9 + px * 4.5, b.y() - uy * 9 + py * 4.5)
+                p2 = QPointF(b.x() - ux * 9 - px * 4.5, b.y() - uy * 9 - py * 4.5)
+                painter.setBrush(color)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.drawPolygon(QPolygonF([tip, p1, p2]))
             label_pos = QPointF(b.x() + ux * 16, b.y() + uy * 16)
             painter.setFont(theme.font(8.8, QFont.Weight.Bold))
             painter.setPen(color)
@@ -1367,6 +1392,57 @@ class Viewport(QWidget):
         painter.setPen(QPen(QColor(theme.TEXT_SOFT), 1.1))
         painter.drawEllipse(items[0]["origin"], 3.8, 3.8)
         painter.restore()
+
+    def _paint_sketch_pull(self, painter: QPainter) -> None:
+        geom = self._sketch_pull_geometry()
+        if geom is None and self._sketch_pull_drag is None:
+            return
+        if geom is not None:
+            obj, origin, end = geom
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            color = QColor("#6F9E79")
+            painter.setPen(QPen(color, 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.drawLine(origin, end)
+            tip = QPointF(end.x(), end.y() - 2)
+            painter.setBrush(color)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.drawPolygon(QPolygonF([tip, QPointF(end.x() - 5, end.y() + 9), QPointF(end.x() + 5, end.y() + 9)]))
+            painter.setFont(theme.font(8.8, QFont.Weight.Bold))
+            painter.setPen(color)
+            painter.drawText(QRectF(end.x() - 40, end.y() - 27, 80, 20), Qt.AlignmentFlag.AlignCenter, "拉伸草图")
+            painter.restore()
+        drag = self._sketch_pull_drag
+        if drag is not None and self._sketch_pull_height > 0.1:
+            sketch = drag["sketch"]
+            contours = sketch_world_contours(sketch)
+            base_y = sketch.position[1]
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            preview_pen = QPen(QColor(theme.ACCENT), 1.4, Qt.PenStyle.DashLine)
+            painter.setPen(preview_pen)
+            fill = QColor(theme.ACCENT); fill.setAlpha(22)
+            painter.setBrush(fill)
+            for contour in contours:
+                top = [(p[0], p[1] + self._sketch_pull_height, p[2]) for p in contour]
+                pts = [self.camera.project(p, self.width(), self.height()) for p in top]
+                if len(pts) >= 3:
+                    painter.drawPolygon(QPolygonF(pts))
+                for i in range(0, len(contour), max(1, len(contour) // 6)):
+                    a = self.camera.project(contour[i], self.width(), self.height())
+                    b = self.camera.project(top[i], self.width(), self.height())
+                    painter.drawLine(a, b)
+            label = f"{self._sketch_pull_height:.1f} mm"
+            if geom is not None:
+                pos = geom[1]
+                box = QRectF(pos.x() - 45, pos.y() - 150, 90, 22)
+                painter.setPen(QPen(QColor(theme.BORDER), 1))
+                painter.setBrush(QColor(255, 255, 255, 238))
+                painter.drawRoundedRect(box, 4, 4)
+                painter.setPen(QColor(theme.ACCENT_STRONG))
+                painter.setFont(theme.font(9.5, QFont.Weight.Medium))
+                painter.drawText(box, Qt.AlignmentFlag.AlignCenter, label)
+            painter.restore()
 
     # ------------------------------------------------------------------
     # Camera
@@ -2612,7 +2688,7 @@ class Viewport(QWidget):
         return ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2)
 
     def _gizmo_geometry(self) -> list[dict] | None:
-        if self._transform_tool != "move" or self._sketch_mode:
+        if self._transform_tool not in ("move", "scale") or self._sketch_mode:
             return None
         center = self._selection_center()
         if center is None:
@@ -2696,6 +2772,142 @@ class Viewport(QWidget):
             self._moved = True
         self._schedule_repaint()
 
+    def _start_axis_scale(self, index: int, pos: QPointF) -> None:
+        items = self._gizmo_geometry() or []
+        if index >= len(items):
+            return
+        item = items[index]
+        self._begin_edit()
+        self._axis_drag = item
+        self._axis_drag_index = index
+        self._press_pos = pos
+        self._last_pos = pos
+        self._moved = False
+        self._initial_positions = {o.id: o.position for o in self.scene.selected}
+        self._initial_scales = {o.id: o.scale for o in self.scene.selected}
+        self._action = "scale_axis"
+        self._begin_interaction()
+        self.setCursor(Qt.CursorShape.SizeAllCursor)
+
+    def _drag_axis_scale(self, pos: QPointF) -> None:
+        item = self._axis_drag
+        if item is None or item["screen_len"] < 3.0:
+            return
+        dx = pos.x() - self._press_pos.x()
+        dy = pos.y() - self._press_pos.y()
+        projected = dx * item["unit"].x() + dy * item["unit"].y()
+        factor = clamp(1.0 + projected / item["screen_len"] * 0.85, 0.05, 20.0)
+        axis_index = item["index"]
+        for obj in self.scene.selected:
+            base = self._initial_scales.get(obj.id)
+            if base:
+                scale = [base[0], base[1], base[2]]
+                scale[axis_index] = max(0.02, base[axis_index] * factor)
+                obj.scale = (scale[0], scale[1], scale[2])
+        if abs(factor - 1.0) > 1e-4:
+            self._moved = True
+        self._schedule_repaint()
+
+    def _sketch_pull_geometry(self) -> tuple[Object3D, QPointF, QPointF] | None:
+        if self._sketch_mode or self._transform_tool != "select":
+            return None
+        if len(self.scene.selected) != 1:
+            return None
+        obj = self.scene.selected[0]
+        if obj.mesh.kind != "sketch":
+            return None
+        lo, hi = obj.world_bounds()
+        center = ((lo[0] + hi[0]) / 2, obj.position[1], (lo[2] + hi[2]) / 2)
+        origin = self.camera.project(center, self.width(), self.height())
+        end = QPointF(origin.x(), origin.y() - 108.0)
+        return obj, origin, end
+
+    def _sketch_pull_hit(self, pos: QPointF) -> bool:
+        geom = self._sketch_pull_geometry()
+        if geom is None:
+            return False
+        _obj, a, b = geom
+        dx, dy = b.x() - a.x(), b.y() - a.y()
+        length2 = dx * dx + dy * dy
+        if length2 < 1e-9:
+            return False
+        t = max(0.0, min(1.0, ((pos.x() - a.x()) * dx + (pos.y() - a.y()) * dy) / length2))
+        return math.hypot(pos.x() - (a.x() + t * dx), pos.y() - (a.y() + t * dy)) <= 11.0
+
+    def _start_sketch_pull(self, pos: QPointF) -> None:
+        geom = self._sketch_pull_geometry()
+        if geom is None:
+            return
+        obj, _origin, _end = geom
+        self._sketch_pull_drag = {"sketch": obj, "start_y": pos.y()}
+        self._sketch_pull_height = 0.0
+        self._press_pos = pos
+        self._last_pos = pos
+        self._action = "pull_sketch"
+        self._begin_interaction()
+        self.setCursor(Qt.CursorShape.SizeVerCursor)
+
+    def _drag_sketch_pull(self, pos: QPointF) -> None:
+        drag = self._sketch_pull_drag
+        if not drag:
+            return
+        per_px = 2.0 * self.camera.distance * math.tan(math.radians(self.camera.fov) / 2.0) / max(self.height(), 1)
+        height = max(0.0, (drag["start_y"] - pos.y()) * per_px)
+        if self._snap_enabled:
+            height = round(height / self._snap_step) * self._snap_step
+        self._sketch_pull_height = min(2000.0, height)
+        self._schedule_repaint()
+
+    def _finish_sketch_pull(self) -> None:
+        drag = self._sketch_pull_drag
+        height = self._sketch_pull_height
+        self._sketch_pull_drag = None
+        self._action = None
+        self._sketch_pull_height = 0.0
+        self.setCursor(Qt.CursorShape.ArrowCursor)
+        if not drag or height <= 0.5:
+            self.update()
+            return
+        sketch = drag["sketch"]
+        profiles = sketch_world_profiles(sketch)
+        if not profiles:
+            self.update()
+            return
+        if self.history:
+            self.history.begin()
+        created: list[Object3D] = []
+        palette = [DEFAULT_OBJECT_COLOR]
+        base_y = sketch.position[1]
+        for i, profile in enumerate(profiles):
+            if profile.area <= 1e-5:
+                continue
+            try:
+                mesh, center = extrude_profile(profile, height)
+            except Exception:
+                continue
+            obj = Object3D(
+                name=self.scene.next_name("草图拉伸"),
+                mesh=mesh,
+                position=(center[0], base_y + height / 2.0, center[2]),
+                color=palette[0],
+            )
+            self.scene.add(obj, select=False)
+            created.append(obj)
+        if not created:
+            if self.history:
+                self.history.cancel()
+            self.update()
+            return
+        self.scene.selected_ids = {o.id for o in created}
+        if self.history:
+            self.history.commit()
+        self.scene.dirty = True
+        self.renderer.invalidate_cache()
+        self._notify_selection()
+        self._notify_object_changed()
+        self.structure_changed.emit()
+        self.toast_requested.emit(f"已按轴向拉伸草图 · {height:.1f} mm", "success")
+
     def _selection_screen_rect(self) -> QRectF:
         selected = self.scene.selected
         if not selected:
@@ -2762,10 +2974,21 @@ class Viewport(QWidget):
             event.accept()
             return
 
+        if self._transform_tool == "select" and self._sketch_pull_hit(event.position()):
+            self._start_sketch_pull(event.position())
+            event.accept()
+            return
+
         if self._transform_tool == "move" and self.scene.selected:
             axis = self._gizmo_hit(event.position())
             if axis is not None:
                 self._start_axis_move(axis, event.position())
+                event.accept()
+                return
+        if self._transform_tool == "scale" and self.scene.selected:
+            axis = self._gizmo_hit(event.position())
+            if axis is not None:
+                self._start_axis_scale(axis, event.position())
                 event.accept()
                 return
 
@@ -2848,6 +3071,10 @@ class Viewport(QWidget):
             self._schedule_repaint()
         elif self._action == "move_axis":
             self._drag_axis(pos)
+        elif self._action == "scale_axis":
+            self._drag_axis_scale(pos)
+        elif self._action == "pull_sketch":
+            self._drag_sketch_pull(pos)
         elif self._action == "move_object":
             self._drag_move(event, dx, dy)
         elif self._action == "rotate_object":
@@ -2894,6 +3121,14 @@ class Viewport(QWidget):
         self._schedule_repaint()
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        if self._action == "pull_sketch":
+            self._finish_sketch_pull()
+            self._moved = False
+            self._press_ground = None
+            self._interaction_timer.start(90)
+            self._last_pos = event.position()
+            super().mouseReleaseEvent(event)
+            return
         if (
             self._sketch_mode
             and self._sketch_dragging
@@ -2905,7 +3140,7 @@ class Viewport(QWidget):
         if self._sketch_mode:
             self._sketch_dragging = False
             self._sketch_drag_moved = False
-        if self._action in ("move_object", "rotate_object", "scale_object", "move_axis"):
+        if self._action in ("move_object", "rotate_object", "scale_object", "move_axis", "scale_axis"):
             self._commit_edit(self._moved)
             self._axis_drag = None
             self._axis_drag_index = -1
@@ -3110,6 +3345,7 @@ class Viewport(QWidget):
             self.renderer.paint(p, QRectF(self.rect()), self.camera, self.scene)
         self._paint_sketch(p)
         self._paint_gizmo(p)
+        self._paint_sketch_pull(p)
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)

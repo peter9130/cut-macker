@@ -86,7 +86,7 @@ class InfoDialog(QDialog):
         title.setStyleSheet(
             f"color: {theme.TEXT}; background: transparent; font-size: {theme.fs(17)}; font-weight: 800; letter-spacing: 1.2px;"
         )
-        sub = QLabel("三维设计  ·  v0.13.2 预览版")
+        sub = QLabel("三维设计  ·  v0.14.0 预览版")
         sub.setStyleSheet(
             f"color: {theme.MUTED}; background: transparent; font-size: {theme.fs(8)}; font-weight: 700; letter-spacing: 1.2px;"
         )
@@ -108,7 +108,7 @@ class InfoDialog(QDialog):
                 "一个跨平台的三维建模工作台，界面沿用 123D Design 的操作分区，并改为淡紫色主题。\n\n"
                 "从图元或 2D 草图开始搭建模型，使用移动、旋转、缩放和圆角调整形体，最后导出 STL 用于打印。"
                 "渲染和界面均由 PyQt6 绘制，不依赖 OpenGL，因此 macOS、Windows 和 Linux 上表现一致。\n\n"
-                "v0.13 已补齐草图、拉伸、旋转成型、放样、图案阵列、对齐、布尔运算、抽壳、倒角、三维文字、推拉、分割和按屏幕分辨率自动缩放字体；草图会保留在画布并可显示/清除；其余 123D 功能仍在逐项补全。"
+                "v0.14 已补齐草图、拉伸、旋转成型、放样、图案阵列、对齐、布尔运算、抽壳、倒角、三维文字、推拉、分割和按屏幕分辨率自动缩放字体；草图会保留在画布并可显示/清除；其余 123D 功能仍在逐项补全。"
             )
             body.setWordWrap(True)
             body.setStyleSheet(f"color: {theme.TEXT_SOFT}; font-size: {theme.fs(11)}; line-height: 1.55;")
@@ -134,7 +134,8 @@ class InfoDialog(QDialog):
                 "旋转成型：闭合草图绕 X / Z 轴 360°",
                 "放样：最后两个闭合轮廓生成上下放样实体",
                 "保留草图可选中、移动、旋转、缩放和再次拉伸",
-                "XYZ 轴向移动手柄：拖动单轴精确移动",
+                "XYZ 轴向移动/缩放手柄",
+                "草图选中后可直接拖向上轴拉伸",
                 "撤销 / 重做、复制、材质与 STL 导出",
             ]:
                 row = QHBoxLayout()

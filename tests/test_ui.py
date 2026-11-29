@@ -525,6 +525,60 @@ class UITests(unittest.TestCase):
         self.assertIsNotNone(viewport._sketch_extrude_panel)
         viewport._close_sketch_extrude_panel()
 
+    def test_scale_xyz_axes(self):
+        from PyQt6.QtCore import QPoint
+        from cutmacker.geometry import Object3D, make_primitive
+
+        self.window._replace_scene(Scene(), None)
+        self.app.processEvents()
+        viewport = self.window.viewport
+        box = Object3D("box", make_primitive("box", {"width": 20, "height": 20, "depth": 20}), position=(0, 10, 0))
+        self.window.scene.add(box)
+        viewport._notify_selection()
+        viewport.set_transform_tool("scale")
+        self.app.processEvents()
+        gizmo = viewport._gizmo_geometry()
+        self.assertEqual(len(gizmo), 3)
+        axis = gizmo[0]
+        mid = QPoint(int((axis["origin"].x() + axis["end"].x()) / 2), int((axis["origin"].y() + axis["end"].y()) / 2))
+        target = QPoint(int(mid.x() + axis["unit"].x() * 45), int(mid.y() + axis["unit"].y() * 45))
+        QTest.mousePress(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, mid)
+        QTest.mouseMove(viewport, target)
+        QTest.mouseRelease(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, target)
+        self.app.processEvents()
+        self.assertNotAlmostEqual(box.scale[0], 1.0)
+        self.assertAlmostEqual(box.scale[1], 1.0)
+        self.assertAlmostEqual(box.scale[2], 1.0)
+
+    def test_sketch_up_axis_extrude(self):
+        from PyQt6.QtCore import QPoint
+        from cutmacker.geometry import Scene
+        from cutmacker.sketch import rectangle_profile
+
+        self.window._replace_scene(Scene(), None)
+        self.app.processEvents()
+        viewport = self.window.viewport
+        viewport.enter_sketch_mode()
+        viewport._sketch_profiles = [rectangle_profile(-15, -15, 15, 15)]
+        viewport.exit_sketch_mode()
+        self.app.processEvents()
+        sketch = next(o for o in self.window.scene.objects if o.mesh.kind == "sketch")
+        viewport.select_object_by_id(sketch.id)
+        viewport.set_transform_tool("select")
+        self.app.processEvents()
+        geom = viewport._sketch_pull_geometry()
+        self.assertIsNotNone(geom)
+        _obj, origin, end = geom
+        mid = QPoint(int(origin.x()), int((origin.y() + end.y()) / 2))
+        target = QPoint(int(origin.x()), int(origin.y() - 75))
+        QTest.mousePress(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, mid)
+        QTest.mouseMove(viewport, target)
+        QTest.mouseRelease(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, target)
+        self.app.processEvents()
+        kinds = [o.mesh.kind for o in self.window.scene.objects]
+        self.assertIn("extruded", kinds)
+        self.assertIn("sketch", kinds)
+
     def test_sketch_mode_and_extrusion(self):
         from PyQt6.QtCore import QPointF
         from cutmacker.geometry import Scene

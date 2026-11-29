@@ -20,7 +20,8 @@ Cut-Macker **__VERSION__** —— 用 Python 3 + PyQt6 写的淡紫色中文 3D 
 
 - **纯 QPainter 软渲染**：不需要 OpenGL，兼容老显卡和远程桌面；Y-up、单位 mm。
 - **建模链路**：6 种图元 → 2D 草图（矩形 / 圆 / 折线 / 多边形）→ 拉伸 / 旋转成型 / 放样 → 图案（矩形 / 圆周 / 镜像）、对齐、布尔（合并 / 相减 / 相交）、抽壳、圆角、倒角、三维文字、顶面推拉、平面分割。
-- **编辑**：选择 / 框选、移动 / 旋转 / 缩放、XYZ 轴向拖拽手柄、材质、测量。
+- **编辑**：选择 / 框选、移动 / 旋转 / 缩放、XYZ 轴向拖拽手柄（移动为箭头、缩放为方块，拖动单轴只改变该轴）、材质、测量。
+- **草图拉伸轴**：选中保留草图后画布上出现一根向上的绿色手柄，往上拖即可按高度拉伸成实体。
 - **界面**：无边框 16 px 圆角中文窗口、View Cube、右侧设计面板、底部上下文工具条；字体按屏幕高度 92%–122% 自动缩放，`--ui-scale` 可覆盖。
 - **文件**：`.cutm` 工程保存 / 打开、二进制 STL 导出、撤销重做。
 - **性能**：BSP 排序 + 渲染缓存、交互节流、草图底图缓存。
@@ -28,7 +29,7 @@ Cut-Macker **__VERSION__** —— 用 Python 3 + PyQt6 写的淡紫色中文 3D 
 ## 安装包由 CI 构建
 
 三个平台的原生包由 GitHub Actions 在 tag 推送时构建：[`.github/workflows/release.yml`](https://github.com/peter9130/cut-macker/blob/master/.github/workflows/release.yml)。
-macOS 走 PyInstaller + ad-hoc 签名；Windows / Linux 走 PyInstaller 目录包。
+macOS 出 DMG（PyInstaller `.app` + ad-hoc 签名 + hdiutil 镜像），Windows 出 Inno Setup 安装程序，Linux 出 PyInstaller 目录包。
 
 ## 快捷键
 

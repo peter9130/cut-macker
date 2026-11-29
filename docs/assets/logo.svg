@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="CUT-MACKER 标志">
+  <defs>
+    <linearGradient id="g" x1="20" y1="18" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C9B5EF"/>
+      <stop offset=".55" stop-color="#9A7BDB"/>
+      <stop offset="1" stop-color="#6746B4"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#g)"/>
+  <path d="M128 48 202 88 128 128 54 88Z" fill="#fff" fill-opacity=".82"/>
+  <path d="M54 88 128 128 128 208 54 168Z" fill="#fff" fill-opacity=".5"/>
+  <path d="M128 128 202 88 202 168 128 208Z" fill="#fff" fill-opacity=".68"/>
+  <path d="M148 170 177 145" fill="none" stroke="#6746B4" stroke-width="5" stroke-linecap="round"/>
+</svg>

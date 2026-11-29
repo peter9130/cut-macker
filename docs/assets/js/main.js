@@ -489,9 +489,9 @@
         ) || null;
 
       const assetMap = {
-        "mac-arm64": findAsset(/macos-arm64\.zip$/i),
-        "mac-x64": findAsset(/macos-x86_64\.zip$/i),
-        "win-x64": findAsset(/windows-x64\.zip$/i),
+        "mac-arm64": findAsset(/macos-arm64\.dmg$/i) || findAsset(/macos-arm64\.zip$/i),
+        "mac-x64": findAsset(/macos-x86_64\.dmg$/i) || findAsset(/macos-x86_64\.zip$/i),
+        "win-x64": findAsset(/windows-x64-setup\.exe$/i) || findAsset(/windows-x64\.zip$/i),
         "linux-x64": findAsset(/linux-x86_64\.tar\.gz$/i),
         sums: findAsset(/sha256sums\.txt$/i),
         packaging: findAsset(/readme-packaging\.txt$/i)

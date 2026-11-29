@@ -322,6 +322,12 @@ python3 -m unittest discover -s tests -v
 
 包含 79 个测试：图元与草图几何、挤出与复合网格序列化、圆角、撤销历史、STL 结构、离屏 UI、工具切换、材质、缓存和截图。
 
+## 交流
+
+有问题、想提需求，或者想看看别人怎么用，可以加官方 QQ 群 **1016150102**（Cut-macker官方交流群）：
+
+<img src="docs/assets/img/qq-group.webp" alt="Cut-macker 官方 QQ 群二维码，群号 1016150102" width="240">
+
 ---
 
 用 Python 3 + PyQt6 制作 · 界面灵感来自 Autodesk 123D Design · 淡紫色主题 · 跨平台

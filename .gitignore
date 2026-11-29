@@ -11,3 +11,4 @@ dist/
 build/
 .build-venv313/
 *.spec
+release/

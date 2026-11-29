@@ -6,18 +6,15 @@ import math
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QColor,
     QFont,
     QFontMetricsF,
     QIcon,
     QKeySequence,
-    QLinearGradient,
     QPainter,
     QPen,
-    QPixmap,
-    QPolygonF,
     QShortcut,
 )
 from PyQt6.QtWidgets import (
@@ -35,6 +32,7 @@ from PyQt6.QtWidgets import (
 )
 
 from . import icons, theme
+from .appicon import app_icon
 from .geometry import History, Scene, build_sample_scene, export_stl
 from .sidebar import SidePanel
 from .topbar import TitleBar, TopBar
@@ -48,31 +46,8 @@ OPT = "⌥" if IS_MAC else "Alt"
 
 
 def _app_icon() -> QIcon:
-    pix = QPixmap(256, 256)
-    pix.fill(Qt.GlobalColor.transparent)
-    p = QPainter(pix)
-    p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    grad = QLinearGradient(20, 18, 240, 240)
-    grad.setColorAt(0, QColor("#C9B5EF"))
-    grad.setColorAt(0.55, QColor("#9A7BDB"))
-    grad.setColorAt(1, QColor("#6746B4"))
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(grad)
-    p.drawRoundedRect(QRectF(8, 8, 240, 240), 58, 58)
-    # Isometric cube.
-    top = QPolygonF([QPointF(128, 48), QPointF(202, 88), QPointF(128, 128), QPointF(54, 88)])
-    left = QPolygonF([QPointF(54, 88), QPointF(128, 128), QPointF(128, 208), QPointF(54, 168)])
-    right = QPolygonF([QPointF(128, 128), QPointF(202, 88), QPointF(202, 168), QPointF(128, 208)])
-    p.setBrush(QColor(255, 255, 255, 210))
-    p.drawPolygon(top)
-    p.setBrush(QColor(255, 255, 255, 130))
-    p.drawPolygon(left)
-    p.setBrush(QColor(255, 255, 255, 175))
-    p.drawPolygon(right)
-    p.setPen(QPen(QColor(103, 70, 180), 5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    p.drawLine(QPointF(148, 170), QPointF(177, 145))
-    p.end()
-    return QIcon(pix)
+    """Window / taskbar icon, drawn from the shared vector icon module."""
+    return app_icon()
 
 
 class InfoDialog(QDialog):

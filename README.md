@@ -4,7 +4,25 @@
 
 ![Cut-Macker 中文圆角窗口](screenshots/cut-macker-window.png)
 
+[![CI](https://github.com/peter9130/cut-macker/actions/workflows/ci.yml/badge.svg)](https://github.com/peter9130/cut-macker/actions/workflows/ci.yml) [![Release](https://github.com/peter9130/cut-macker/actions/workflows/release.yml/badge.svg)](https://github.com/peter9130/cut-macker/actions/workflows/release.yml)
+
 > 主图为实际窗口截图叠在桌面底色上的展示，便于看清 16 px 圆角；实际运行时窗口四角为透明。
+
+## 下载安装
+
+不需要装 Python，直接下载对应平台的原生包：[**Releases**](https://github.com/peter9130/cut-macker/releases/latest)
+
+| 平台 | 文件 |
+|---|---|
+| macOS Apple Silicon / Intel | `Cut-Macker-<版本>-macOS-arm64.zip` / `-x86_64.zip` |
+| Windows 10/11 x64 | `Cut-Macker-<版本>-Windows-x64.zip`（解压后运行 `Cut-Macker.exe`） |
+| Linux x64 | `Cut-Macker-<版本>-Linux-x86_64.tar.gz`（解压后 `./Cut-Macker/Cut-Macker`） |
+
+包由 GitHub Actions 在推送 tag 时自动构建并发布（PyInstaller + 各平台原生 runner），
+详见 [`.github/workflows/release.yml`](.github/workflows/release.yml)；`SHA256SUMS.txt` 可校验下载。
+
+> macOS 包是 ad-hoc 签名、未公证，首次打开若被拦截：右键 →「打开」，
+> 或 `xattr -dr com.apple.quarantine "/Applications/Cut-Macker.app"`。
 
 ## 当前版本做了什么
 

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>使用指南 · CUT-MACKER</title>
+  <meta name="description" content="从安装、界面、第一个草图到保存与 STL 导出：CUT-MACKER 中文使用指南，包含快捷键总表与常见问题。">
+  <meta name="author" content="peter9130">
+  <meta name="theme-color" content="#fbf9fd">
+  <link rel="canonical" href="https://cut-macker.zoogle.ltd/guide.html">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CUT-MACKER">
+  <meta property="og:title" content="使用指南 · CUT-MACKER">
+  <meta property="og:description" content="从安装、界面、第一个草图到保存与 STL 导出：CUT-MACKER 中文使用指南，包含快捷键总表与常见问题。">
+  <meta property="og:url" content="https://cut-macker.zoogle.ltd/guide.html">
+  <meta property="og:image" content="https://cut-macker.zoogle.ltd/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="使用指南 · CUT-MACKER">
+  <meta name="twitter:description" content="从安装、界面、第一个草图到保存与 STL 导出：CUT-MACKER 中文使用指南，包含快捷键总表与常见问题。">
+  <meta name="twitter:image" content="https://cut-macker.zoogle.ltd/assets/img/og.jpg">
+
+  
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  
+</head>
+<body class="page-guide" id="top">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19.5v-15M6 13.5l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4.5v15M6 13.5l6 6 6-6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4.5 19.5h15"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.3 11.3 0 0 0-3.57 22c.56.1.77-.25.77-.55v-2.1c-3.14.68-3.8-1.34-3.8-1.34-.51-1.3-1.26-1.65-1.26-1.65-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1 1.73 2.64 1.23 3.29.94.1-.73.4-1.23.72-1.51-2.5-.29-5.14-1.25-5.14-5.58 0-1.23.44-2.24 1.16-3.03-.12-.29-.5-1.43.11-2.99 0 0 .95-.3 3.12 1.16a10.9 10.9 0 0 1 5.68 0c2.16-1.46 3.11-1.16 3.11-1.16.61 1.56.23 2.7.11 2.99.72.79 1.16 1.8 1.16 3.03 0 4.34-2.64 5.28-5.16 5.56.4.35.76 1.04.76 2.1v3.1c0 .3.2.66.78.55A11.3 11.3 0 0 0 12 .8Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v8A2.5 2.5 0 0 0 6.5 17H9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 2.9 7.7 7 9.5 4.1-1.8 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 9 3 3-3 3M12.5 15H17"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.7v.4M12 17h.01"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="m3 15 12-12 6 6L9 21l-6-6Z"/><path d="m8 10 2 2M11 7l2 2M14 4l2 2M5 13l2 2"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 7v4"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+</svg>
+
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CUT-MACKER 首页">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <span class="brand-text">
+          <span class="brand-name">CUT-MACKER</span>
+          <span class="brand-sub">三维设计</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="gallery.html">画廊</a>
+        <a href="guide.html" aria-current="page">指南</a>
+        <a href="download.html">下载</a>
+        <a href="about.html">关于</a>
+        <a class="nav-mobile-only" href="https://github.com/peter9130/cut-macker" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm header-github" href="https://github.com/peter9130/cut-macker" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm header-download" href="download.html">下载应用</a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="打开菜单" aria-controls="site-nav" aria-expanded="false">
+          <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main" id="main">
+<section class="page-hero page-hero-guide" aria-labelledby="page-title">
+    <div class="page-hero-bg" aria-hidden="true">
+      <div class="hero-grid"></div>
+      <div class="orb orb-a"></div>
+      <div class="orb orb-c"></div>
+    </div>
+    <div class="container page-hero-inner">
+      <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">首页</a><span class="crumb-sep">/</span><span>指南</span></nav>
+      <p class="eyebrow"><span>03</span> 使用指南</p>
+      <h1 id="page-title">从第一次打开，<br>到第一个 STL。</h1>
+      <p class="page-lead">不需要 CAD 经验。跟着这份指南走一遍：装好应用、认识界面、画一个草图、把它拉伸成实体，最后保存工程并导出可以打印的 STL。</p>
+      <ul class="page-hero-meta"><li>约 15 分钟</li><li>含快捷键表</li><li>含常见问题</li></ul>
+    </div>
+  </section>
+  <section class="section guide-section">
+    <div class="container guide-layout">
+      <aside class="guide-toc" aria-label="本页目录">
+        <p class="toc-label">本页目录</p>
+        <nav>
+          <a href="#install" class="is-active">01 安装与启动</a>
+          <a href="#interface">02 界面速览</a>
+          <a href="#first-model">03 第一个模型</a>
+          <a href="#details">04 组合与细节</a>
+          <a href="#export">05 保存与导出</a>
+          <a href="#shortcuts">06 快捷键</a>
+          <a href="#faq">07 常见问题</a>
+        </nav>
+        <div class="toc-card">
+          <span class="tag">先下载</span>
+          <p>已有安装包？直接跳到界面速览。</p>
+          <a class="btn btn-primary btn-sm" href="download.html">前往下载</a>
+        </div>
+      </aside>
+
+      <article class="guide-article">
+        <section id="install" class="guide-block" data-spy-section>
+          <p class="eyebrow"><span>01</span> 安装与启动</p>
+          <h2>先让它跑起来。</h2>
+          <p class="guide-lead">macOS 用户可以直接下载打包好的应用；Windows 与 Linux 使用源码运行包，需要 Python 3.9+ 和 PyQt6。</p>
+
+          <div class="guide-choice-grid">
+            <a class="choice-card" href="download.html">
+              <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+              <strong>macOS 应用</strong>
+              <p>Apple Silicon · 解压即用 · 26.7 MB</p>
+            </a>
+            <a class="choice-card" href="download.html#source">
+              <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg></span>
+              <strong>源码运行</strong>
+              <p>Python 3.9+ · macOS / Windows / Linux</p>
+            </a>
+          </div>
+
+          <div class="guide-callout">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <div><strong>macOS 首次打开被拦截？</strong><p>应用做了 ad-hoc 签名但没有经过 Apple 公证。请在 Finder 中右键 →「打开」，或在终端执行：</p><pre class="guide-cmd"><code>xattr -dr com.apple.quarantine /Applications/Cut-Macker.app</code></pre></div>
+          </div>
+
+          <h3>从源码启动</h3>
+          <div class="tabs" role="tablist" aria-label="选择操作系统">
+            <button class="tab is-active" id="guide-tab-mac" type="button" role="tab" aria-selected="true" aria-controls="guide-panel-mac">macOS</button>
+            <button class="tab" id="guide-tab-win" type="button" role="tab" aria-selected="false" aria-controls="guide-panel-win" tabindex="-1">Windows</button>
+            <button class="tab" id="guide-tab-linux" type="button" role="tab" aria-selected="false" aria-controls="guide-panel-linux" tabindex="-1">Linux</button>
+          </div>
+          <div class="tab-panel" id="guide-panel-mac" role="tabpanel" aria-labelledby="guide-tab-mac">
+            <pre><code id="guide-code-mac">git clone https://github.com/peter9130/cut-macker.git
+cd cut-macker
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 run.py</code></pre>
+            <button class="copy-btn copy-btn-inline" type="button" data-copy-target="guide-code-mac"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+          </div>
+          <div class="tab-panel" id="guide-panel-win" role="tabpanel" aria-labelledby="guide-tab-win" hidden>
+            <pre><code id="guide-code-win">git clone https://github.com/peter9130/cut-macker.git
+cd cut-macker
+py -3 -m venv .venv
+.venv\Scripts\activate
+py -m pip install -r requirements.txt
+py run.py</code></pre>
+            <button class="copy-btn copy-btn-inline" type="button" data-copy-target="guide-code-win"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+          </div>
+          <div class="tab-panel" id="guide-panel-linux" role="tabpanel" aria-labelledby="guide-tab-linux" hidden>
+            <pre><code id="guide-code-linux">git clone https://github.com/peter9130/cut-macker.git
+cd cut-macker
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 run.py</code></pre>
+            <button class="copy-btn copy-btn-inline" type="button" data-copy-target="guide-code-linux"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+          </div>
+          <p class="guide-note">也可以 <code>python3 -m pip install -e .</code> 安装为命令，之后直接运行 <code>cut-macker</code>。</p>
+        </section>
+
+        <section id="interface" class="guide-block" data-spy-section>
+          <p class="eyebrow"><span>02</span> 界面速览</p>
+          <h2>六个区域，<br>一眼就能找到。</h2>
+          <p class="guide-lead">CUT-MACKER 的界面围绕「选中对象 → 在底部处理」组织。先认识这几个区域，后面的操作就不会迷路。</p>
+
+          <figure class="annotated reveal">
+            <img src="assets/img/app-selected.webp" width="1400" height="875" loading="lazy" decoding="async" alt="CUT-MACKER 主界面，标注了顶部工具条、View Cube、右侧设计面板和底部上下文工具条">
+            <span class="pin" style="--x:50%;--y:6%">1</span>
+            <span class="pin" style="--x:78%;--y:13%">2</span>
+            <span class="pin" style="--x:88%;--y:44%">3</span>
+            <span class="pin" style="--x:45%;--y:89%">4</span>
+            <figcaption>实际运行截图 · 四个最常用的区域</figcaption>
+          </figure>
+
+          <ol class="area-list">
+            <li><span>1</span><div><strong>顶部工具条</strong><p>品牌菜单、撤销/重做、选择、图元、修改、变换、组合、文字、测量和材质。图标下方悬停有中文说明。</p></div></li>
+            <li><span>2</span><div><strong>View Cube 与视图工具列</strong><p>右上角切换上/前/右视角和透视/正交；右侧竖列负责平移、环绕、缩放、适配、显示模式、软阴影、网格与吸附。</p></div></li>
+            <li><span>3</span><div><strong>右侧设计面板</strong><p>「场景 / 图库 / 材质」三个标签页：对象树、变换数值、快速添加图元和常用材质都在这里。</p></div></li>
+            <li><span>4</span><div><strong>底部上下文工具条</strong><p>选中对象后出现：移动、旋转、缩放、圆角、图案、对齐、复制、删除、材质和导出 STL。</p></div></li>
+          </ol>
+
+          <div class="guide-tip">
+            <svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg>
+            <p><strong>鼠标约定：</strong>右键拖动环绕，中键拖动平移，滚轮缩放。双击对象聚焦，双击空白回到全景。</p>
+          </div>
+        </section>
+
+        <section id="first-model" class="guide-block" data-spy-section>
+          <p class="eyebrow"><span>03</span> 第一个模型</p>
+          <h2>画一个草图，<br>把它拉伸成实体。</h2>
+          <p class="guide-lead">我们做一个最简单的零件：一个 40 × 30 mm、高 20 mm 的圆角方块。整个过程大约五分钟。</p>
+
+          <ol class="guide-steps">
+            <li>
+              <span class="guide-step-num">01</span>
+              <div><h3>新建项目</h3><p>启动后就是一个空场景。按 <kbd>⌘N</kbd> / <kbd>Ctrl+N</kbd> 可以随时新建；不需要时直接跳过。</p></div>
+            </li>
+            <li>
+              <span class="guide-step-num">02</span>
+              <div><h3>进入草图</h3><p>按 <kbd>K</kbd> 或点击顶部「草图」。视口进入底面（XZ）草图模式，工具条变成矩形、圆形、折线和正六边形。</p>
+                <figure class="guide-figure"><img src="assets/img/sketch.webp" width="1400" height="875" loading="lazy" decoding="async" alt="草图模式下的矩形与圆形"><figcaption>草图模式 · 闭合轮廓以淡紫色填充</figcaption></figure>
+              </div>
+            </li>
+            <li>
+              <span class="guide-step-num">03</span>
+              <div><h3>画矩形</h3><p>选择矩形，在网格上点击第一个角点，再点击对角点。绘制时可以按住拖动，也可以两次点击；尺寸会在光标旁实时显示。</p></div>
+            </li>
+            <li>
+              <span class="guide-step-num">04</span>
+              <div><h3>输入高度并拉伸</h3><p>在草图工具条的「高度」输入 <strong>20</strong> mm，点击「拉伸为实体」。轮廓会被真正挤出，并在场景树里变成「实体 · 拉伸」。</p>
+                <figure class="guide-figure"><img src="assets/img/sketch-solid.webp" width="1400" height="875" loading="lazy" decoding="async" alt="从草图拉伸出的两个实体"><figcaption>拉伸结果 · 真实闭合网格</figcaption></figure>
+              </div>
+            </li>
+            <li>
+              <span class="guide-step-num">05</span>
+              <div><h3>选中并加圆角</h3><p>按 <kbd>V</kbd> 回到选择工具，点击实体。在底部上下文工具条点「圆角」，拖动半径滑杆实时预览，满意后点「应用」。</p></div>
+            </li>
+            <li>
+              <span class="guide-step-num">06</span>
+              <div><h3>保存并导出</h3><p>按 <kbd>⌘S</kbd> / <kbd>Ctrl+S</kbd> 保存 <code>.cutm</code> 工程；再在底部工具条点导出，生成二进制 STL。</p></div>
+            </li>
+          </ol>
+
+          <div class="guide-tip guide-tip-accent">
+            <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+            <p><strong>想再拉伸一次？</strong>完成拉伸后草图不会消失，它仍是场景里的「草图」对象。选中它，再点一次「拉伸草图」即可。</p>
+          </div>
+        </section>
+
+        <section id="details" class="guide-block" data-spy-section>
+          <p class="eyebrow"><span>04</span> 组合与细节</p>
+          <h2>从一个方块，<br>到更像零件的形状。</h2>
+          <p class="guide-lead">有了基础实体，就可以用布尔做凹槽、用抽壳做容器、用倒角或圆角处理边缘。它们都作用在真实网格上。</p>
+
+          <div class="guide-cards">
+            <article>
+              <span class="tag">布尔</span>
+              <h3>挖一个凹槽</h3>
+              <p>建一个小长方体，放到大实体内部，同时选中两个实体，点顶部组合图标 →「相减」。第一个实体减去第二个实体。</p>
+              <img src="assets/img/boolean.webp" width="1400" height="875" loading="lazy" decoding="async" alt="布尔相减得到的开口盒体">
+            </article>
+            <article>
+              <span class="tag tag-sage">抽壳</span>
+              <h3>做一个容器</h3>
+              <p>选中长方体或圆柱，点抽壳图标，设置壁厚。当前实现移除顶面、向内生成真实 CSG 抽壳实体。</p>
+              <img src="assets/img/shell-result.webp" width="1400" height="875" loading="lazy" decoding="async" alt="抽壳后的开口容器">
+            </article>
+            <article>
+              <span class="tag tag-peach">细节</span>
+              <h3>修一条边</h3>
+              <p>倒角作用于长方体全部锐边；圆角适用于长方体、圆柱、圆锥和圆台。两者都可以撤销、保存并写进 STL。</p>
+              <img src="assets/img/fillet-result.webp" width="1400" height="875" loading="lazy" decoding="async" alt="应用圆角后的实体">
+            </article>
+          </div>
+
+          <div class="guide-callout">
+            <svg class="icon" aria-hidden="true"><use href="#i-ruler"/></svg>
+            <div><strong>注意复杂度</strong><p>布尔对两个实体的总面数限制为 4,000 面；复杂圆角实体的布尔可能较慢，建议先完成组合再加细节。</p></div>
+          </div>
+        </section>
+
+        <section id="export" class="guide-block" data-spy-section>
+          <p class="eyebrow"><span>05</span> 保存与导出</p>
+          <h2>工程留下，<br>实体去打印。</h2>
+          <div class="export-grid">
+            <div class="export-card">
+              <span class="export-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span>
+              <h3>.cutm 工程文件</h3>
+              <p>JSON 格式，保存场景对象、变换、材质、草图与历史状态。下次打开可以继续编辑，草图也不会丢。</p>
+              <ul class="check-list"><li>保存 / 打开：⌘S、⌘O</li><li>纯文本 JSON，可备份与版本管理</li></ul>
+            </div>
+            <div class="export-card">
+              <span class="export-icon export-icon-sage"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg></span>
+              <h3>二进制 STL</h3>
+              <p>Z-up、毫米、保持三角形绕序。适合直接进入切片软件；导出前建议检查实体是否闭合。</p>
+              <ul class="check-list"><li>每个实体三角化后导出</li><li>Z-up 是 3D 打印常用坐标系</li></ul>
+            </div>
+          </div>
+          <div class="guide-tip">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>打印前检查：</strong>壁厚是否大于喷嘴直径、是否有悬空面、布尔结果是否闭合。CUT-MACKER 是建模工具，不替代切片软件的检查。</p>
+          </div>
+        </section>
+
+        <section id="shortcuts" class="guide-block" data-spy-section>
+          <p class="eyebrow"><span>06</span> 快捷键</p>
+          <h2>手不用离开键盘。</h2>
+          <div class="table-wrap">
+            <table class="shortcut-table">
+              <thead><tr><th>操作</th><th>macOS</th><th>Windows / Linux</th></tr></thead>
+              <tbody>
+                <tr><td>选择工具</td><td><kbd>V</kbd></td><td><kbd>V</kbd></td></tr>
+                <tr><td>移动 / 旋转 / 缩放</td><td><kbd>M</kbd> / <kbd>R</kbd> / <kbd>S</kbd></td><td><kbd>M</kbd> / <kbd>R</kbd> / <kbd>S</kbd></td></tr>
+                <tr><td>草图</td><td><kbd>K</kbd></td><td><kbd>K</kbd></td></tr>
+                <tr><td>网格 / 软阴影</td><td><kbd>G</kbd> / <kbd>⇧G</kbd></td><td><kbd>G</kbd> / <kbd>Shift+G</kbd></td></tr>
+                <tr><td>适配全部</td><td><kbd>F</kbd></td><td><kbd>F</kbd></td></tr>
+                <tr><td>撤销 / 重做</td><td><kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd></td><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd></td></tr>
+                <tr><td>复制 / 删除</td><td><kbd>⌘D</kbd> / <kbd>⌫</kbd></td><td><kbd>Ctrl+D</kbd> / <kbd>Delete</kbd></td></tr>
+                <tr><td>新建 / 打开 / 保存</td><td><kbd>⌘N</kbd> / <kbd>⌘O</kbd> / <kbd>⌘S</kbd></td><td><kbd>Ctrl+N</kbd> / <kbd>Ctrl+O</kbd> / <kbd>Ctrl+S</kbd></td></tr>
+                <tr><td>隐藏侧栏</td><td><kbd>⌘\</kbd></td><td><kbd>Ctrl+\</kbd></td></tr>
+                <tr><td>环绕 / 平移 / 缩放</td><td>右键拖 / 中键拖 / 滚轮</td><td>右键拖 / 中键拖 / 滚轮</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="faq" class="guide-block" data-spy-section>
+          <p class="eyebrow"><span>07</span> 常见问题</p>
+          <h2>你可能想问的。</h2>
+          <div class="faq-list">
+            <details open><summary>需要独立显卡或 OpenGL 吗？</summary><p>不需要。渲染器是自带的 QPainter 3D 管线，不依赖 OpenGL 驱动，因此在 macOS、Windows、Linux 上表现一致。</p></details>
+            <details><summary>macOS 提示“无法打开，因为无法验证开发者”？</summary><p>应用做了 ad-hoc 签名但未经过 Apple 公证。在 Finder 中右键应用 →「打开」，或在终端执行 <code>xattr -dr com.apple.quarantine /Applications/Cut-Macker.app</code>。</p></details>
+            <details><summary>Intel Mac 可以用吗？</summary><p>当前打包的 macOS 应用是 arm64（Apple Silicon）。Intel Mac 请使用源码运行包，通过 Python 3.9+ 启动。</p></details>
+            <details><summary>为什么草图只能在底面？</summary><p>当前版本只支持底面（XZ）草图。任意草图平面、约束、修剪和圆弧都在下一阶段路线图中。</p></details>
+            <details><summary>STL 的单位和坐标系是什么？</summary><p>导出为二进制 STL，Z-up、毫米，并保持三角形绕序。内部建模使用 Y-up，导出时会转换。</p></details>
+            <details><summary>布尔失败或很慢怎么办？</summary><p>布尔对两个实体的总面数限制为 4,000 面。复杂圆角实体的布尔可能较慢，建议先做布尔，再对结果加圆角等细节。</p></details>
+            <details><summary>在哪里反馈问题？</summary><p>在 <a href="https://github.com/peter9130/cut-macker/issues" target="_blank" rel="noopener">GitHub Issues</a> 提交问题或建议，附上系统版本、复现步骤和截图会更快定位。</p></details>
+          </div>
+        </section>
+
+        <div class="guide-end reveal">
+          <div>
+            <h2>接下来，做点自己的东西。</h2>
+            <p>下载应用，或者去看看 21 张真实截图画廊。</p>
+          </div>
+          <div class="cta-band-actions">
+            <a class="btn btn-primary" href="download.html"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载</a>
+            <a class="btn btn-secondary" href="gallery.html"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>画廊</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  </main>
+
+
+  <dialog class="lightbox" id="lightbox" aria-label="截图大图">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭大图">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="上一张">
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+      </button>
+      <figure>
+        <img id="lightbox-img" src="" alt="">
+        <figcaption>
+          <span id="lightbox-caption"></span>
+          <span class="lightbox-count" id="lightbox-count"></span>
+        </figcaption>
+      </figure>
+      <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="下一张">
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="CUT-MACKER 首页">
+            <img src="assets/logo.svg" alt="" width="40" height="40">
+            <span class="brand-text">
+              <span class="brand-name">CUT-MACKER</span>
+              <span class="brand-sub">三维设计</span>
+            </span>
+          </a>
+          <p>一个用 Python 3 + PyQt6 制作的中文 3D 建模工作台。<br>界面灵感来自 Autodesk 123D Design，淡紫色，跨平台。</p>
+          <p class="footer-domain">cut-macker.zoogle.ltd</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="页脚导航">
+          <div>
+            <h3>产品</h3>
+            <a href="features.html">功能</a>
+            <a href="gallery.html">截图画廊</a>
+            <a href="guide.html">使用指南</a>
+            <a href="download.html">下载</a>
+          </div>
+          <div>
+            <h3>项目</h3>
+            <a href="about.html">关于</a>
+            <a href="about.html#roadmap">路线图</a>
+            <a href="https://github.com/peter9130/cut-macker" target="_blank" rel="noopener">GitHub 仓库</a>
+            <a href="https://github.com/peter9130/cut-macker/releases" target="_blank" rel="noopener">Releases</a>
+          </div>
+          <div>
+            <h3>资源</h3>
+            <a href="https://github.com/peter9130/cut-macker#readme" target="_blank" rel="noopener">使用文档</a>
+            <a href="https://github.com/peter9130/cut-macker/issues" target="_blank" rel="noopener">问题反馈</a>
+            <a href="assets/img/og.jpg" target="_blank" rel="noopener">分享图</a>
+            <a href="https://github.com/peter9130/cut-macker/releases/download/v0.13.2/README-packaging.txt" target="_blank" rel="noopener">打包说明</a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 CUT-MACKER · Python 3 + PyQt6 · 非 Autodesk 官方产品</p>
+        <p class="footer-hosted">由 <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> 托管 · <a href="https://github.com/peter9130/cut-macker" target="_blank" rel="noopener">查看源码</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

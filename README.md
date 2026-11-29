@@ -1,6 +1,6 @@
 # CUT-MACKER · 淡紫色中文 3D 建模工作台
 
-**官网**：[peter9130.github.io/cut-macker](https://peter9130.github.io/cut-macker/) · **发布页**：[GitHub Releases](https://github.com/peter9130/cut-macker/releases)
+**官网**：[cut-macker.zoogle.ltd](https://cut-macker.zoogle.ltd/) · **发布页**：[GitHub Releases](https://github.com/peter9130/cut-macker/releases)
 
 一个用 **Python 3 + PyQt6** 重做的、界面接近 **Autodesk 123D Design** 的跨平台 3D 建模软件预览版。v0.13.2 在中文界面、16 px 圆角桌面窗口和克制视觉的基础上，补上了 **2D 草图 + 拉伸/旋转成型/放样**、**图案/对齐**、**布尔运算**、**抽壳**、**倒角**、**三维文字**、**推拉**、**分割** 与 **按屏幕分辨率自动缩放字体/界面**；基础建模链路（图元、草图、图案、对齐、布尔、抽壳、倒角、文字、推拉、分割、旋转成型、放样、选择、移动、旋转、缩放、圆角、材质、撤销、保存、导出 STL）全部可用。
 

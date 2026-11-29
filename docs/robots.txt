@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://peter9130.github.io/cut-macker/sitemap.xml
+Sitemap: https://cut-macker.zoogle.ltd/sitemap.xml

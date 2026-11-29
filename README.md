@@ -16,13 +16,13 @@
 
 | 平台 | 文件 |
 |---|---|
-| macOS Apple Silicon / Intel | `Cut-Macker-<版本>-macOS-arm64.zip` / `-x86_64.zip` |
-| Windows 10/11 x64 | `Cut-Macker-<版本>-Windows-x64.zip`（解压后运行 `Cut-Macker.exe`） |
+| macOS Apple Silicon / Intel | `Cut-Macker-<版本>-macOS-arm64.dmg` / `-x86_64.dmg`（也提供同名 `.zip`） |
+| Windows 10/11 x64 | `Cut-Macker-<版本>-Windows-x64-Setup.exe` 安装程序（绿色版 `.zip` 也提供） |
 | Linux x64 | `Cut-Macker-<版本>-Linux-x86_64.tar.gz`（解压后 `./Cut-Macker/Cut-Macker`） |
 
 > 官网 [cut-macker.zoogle.ltd](https://cut-macker.zoogle.ltd/download.html) 的下载按钮会自动解析 GitHub 最新 Release，并识别当前系统架构。
 
-包由 GitHub Actions 在推送 tag 时自动构建并发布（PyInstaller + 各平台原生 runner），
+macOS 用 DMG（内含「拖到应用程序」快捷方式），Windows 用 Inno Setup 安装程序。包由 GitHub Actions 在推送 tag 时自动构建并发布（PyInstaller + 各平台原生 runner），
 详见 [`.github/workflows/release.yml`](.github/workflows/release.yml)；`SHA256SUMS.txt` 可校验下载。
 
 > macOS 包是 ad-hoc 签名、未公证，首次打开若被拦截：右键 →「打开」，

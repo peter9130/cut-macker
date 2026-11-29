@@ -4,10 +4,11 @@ Cut-Macker **__VERSION__** —— 用 Python 3 + PyQt6 写的淡紫色中文 3D 
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| macOS Apple Silicon | `Cut-Macker-__VERSION__-macOS-arm64.zip` | 自包含 `.app`，免装 Python / PyQt6；ad-hoc 签名，未公证 |
-| macOS Intel | `Cut-Macker-__VERSION__-macOS-x86_64.zip` | 同上，Intel Mac 用 |
-| Windows 10/11 x64 | `Cut-Macker-__VERSION__-Windows-x64.zip` | 解压后运行 `Cut-Macker\Cut-Macker.exe` |
+| macOS Apple Silicon | `Cut-Macker-__VERSION__-macOS-arm64.dmg` | 打开后把 Cut-Macker 拖进「应用程序」；ad-hoc 签名，未公证 |
+| macOS Intel | `Cut-Macker-__VERSION__-macOS-x86_64.dmg` | 同上，Intel Mac 用 |
+| Windows 10/11 x64 | `Cut-Macker-__VERSION__-Windows-x64-Setup.exe` | 安装程序：开始菜单 + 卸载项，可选桌面图标 |
 | Linux x64 | `Cut-Macker-__VERSION__-Linux-x86_64.tar.gz` | 解压后 `./Cut-Macker/Cut-Macker` |
+| 免安装版 | `...-macOS-*.zip`、`...-Windows-x64.zip` | 不想安装时用压缩包，解压即运行 |
 | 校验 | `SHA256SUMS.txt` | `shasum -a 256 -c SHA256SUMS.txt` |
 | 说明 | `README-packaging.txt` | 安装 / 运行时依赖说明 |
 

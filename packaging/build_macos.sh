@@ -46,3 +46,21 @@ codesign --verify --deep --strict "$APP"
 rm -f "$DIST/$NAME.zip"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$DIST/$NAME.zip"
 echo "built $DIST/$NAME.zip ($(du -h "$DIST/$NAME.zip" | cut -f1))"
+
+# Disk image with the usual "drag the app onto Applications" layout.
+STAGE="$BUILD/dmg"
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+cp -R "$APP" "$STAGE/Cut-Macker.app"
+ln -s /Applications "$STAGE/Applications"
+
+rm -f "$DIST/$NAME.dmg"
+hdiutil create \
+    -volname "Cut-Macker ${VERSION}" \
+    -srcfolder "$STAGE" \
+    -fs HFS+ \
+    -format UDZO \
+    -ov -quiet \
+    "$DIST/$NAME.dmg"
+hdiutil verify -quiet "$DIST/$NAME.dmg"
+echo "built $DIST/$NAME.dmg ($(du -h "$DIST/$NAME.dmg" | cut -f1))"

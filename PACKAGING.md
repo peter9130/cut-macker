@@ -17,9 +17,11 @@ git push origin v0.13.3
 
 | 文件 | 平台 | 构建方式 |
 | --- | --- | --- |
-| `Cut-Macker-<ver>-macOS-arm64.zip` | macOS Apple Silicon | PyInstaller `.app` + ad-hoc 签名 |
-| `Cut-Macker-<ver>-macOS-x86_64.zip` | macOS Intel | 同上 |
-| `Cut-Macker-<ver>-Windows-x64.zip` | Windows 10/11 x64 | PyInstaller 目录包 |
+| `Cut-Macker-<ver>-macOS-arm64.dmg` | macOS Apple Silicon | PyInstaller `.app` + ad-hoc 签名 + `hdiutil` 镜像（内含 Applications 快捷方式） |
+| `Cut-Macker-<ver>-macOS-arm64.zip` | macOS Apple Silicon | 同名 `.app` 的 zip，给脚本/免挂载场景 |
+| `Cut-Macker-<ver>-macOS-x86_64.dmg` / `.zip` | macOS Intel | 同上 |
+| `Cut-Macker-<ver>-Windows-x64-Setup.exe` | Windows 10/11 x64 | Inno Setup 安装程序（开始菜单、卸载项、可选桌面图标） |
+| `Cut-Macker-<ver>-Windows-x64.zip` | Windows 10/11 x64 | 绿色版目录包 |
 | `Cut-Macker-<ver>-Linux-x86_64.tar.gz` | Linux x64 | PyInstaller 目录包 |
 | `SHA256SUMS.txt` / `README-packaging.txt` | 通用 | 由 workflow 生成 |
 
@@ -35,7 +37,7 @@ PATH="$PWD/.build-venv313/bin:$PATH" packaging/build_macos.sh 0.13.2 arm64
 # Linux（在 Linux 上跑）
 packaging/build_linux.sh 0.13.2
 
-# Windows（PowerShell）
+# Windows（PowerShell，需要 Inno Setup 6 的 ISCC.exe）
 ./packaging/build_windows.ps1 -Version 0.13.2
 ```
 

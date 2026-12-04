@@ -210,8 +210,8 @@ jobs:
           git fetch --depth=1 origin master
           git checkout -B master origin/master
           python packaging/make_update_manifest.py --tag "$tag"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "peter9130"
+          git config user.email "159276374+peter9130@users.noreply.github.com"
           git add docs/update/latest.json
           if git diff --cached --quiet; then
             echo "update manifest unchanged"

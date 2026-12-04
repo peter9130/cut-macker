@@ -8,7 +8,22 @@ venv/
 .gh-config/
 .git-credentials
 dist/
-build/
+/build/
 .build-venv313/
 *.spec
 release/
+
+# video promo build artifacts
+video/build/frames/
+video/build/clips/
+video/build/bgm.wav
+video/build/probe/
+video/build/clips4k/
+video/build/bgm_hard.wav
+video/build/probe/
+
+# AI promo build artifacts and final videos (keep sources, ignore renders)
+video/build/frames_ai/
+video/build/probe*/
+video/out/*.mp4
+video/out/*.png

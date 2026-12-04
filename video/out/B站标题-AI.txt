@@ -1,0 +1,46 @@
+Cut-Macker · AI 宣传片（4K60 / 52s）投稿文案
+==========================================
+
+标题备选
+--------
+1. 让 AI 一句话帮你建模？开源 CAD 接入 MCP 实测
+2. 52 秒看懂：DeepSeek（大肥鱼）直接改我的三维模型
+3. 不用点鼠标：MCP 让 AI 接管三维建模
+4. 开源 CAD + MCP：说一句话，模型真的变了
+5. 我给 3D 建模软件接了个 AI，它能自己改参数
+6. 大肥鱼也能建模？Cut-Macker × MCP 上手
+
+简介
+----
+Cut-Macker 是一个免费开源的中文 3D 建模工作台（Python + PyQt6，GPL-3.0）。
+这一版内置了 MCP 服务器：Claude Code、Codex、Cursor，或者 DeepSeek（大家叫它大肥鱼）
+这类 MCP 客户端，都能直接调用它的建模内核——建图元、拉伸、扫掠、打孔、布尔、改参数、导出 STL。
+
+不是"AI 生成一张图"，而是 AI 真的在改你的模型：
+· 20 个 MCP 工具，stdio + JSON-RPC
+· 参数化：改一个参数，整条特征历史重新生成
+· 扫掠、孔/螺纹、布尔、STL 导出，全部落进撤销栈
+· 完全离线、免费、开源；macOS / Windows / Linux 都有原生安装包
+
+官网：https://cut-macker.zoogle.ltd
+GitHub：https://github.com/peter9130/cut-macker
+QQ 群：1016150102
+
+时间轴
+------
+0:00 开场：现在，建模交给 AI
+0:04 连上任意 MCP 客户端（Claude Code / Codex / Cursor）
+0:08 AI 调用的就是同一套几何内核（工具调用逐行出现）
+0:20 参数化：改一个参数，整条历史重新生成
+0:30 12 条能力快闪（20 工具 / SHA-256 / 扫掠 / 打孔 / 四平台 / GPL…）
+0:42 免费 · 开源 · 离线
+0:48 用大肥鱼，一句话建模
+
+标签
+----
+3D建模, 开源软件, MCP, DeepSeek, 大肥鱼, AI建模, CAD, Python, PyQt6, 参数化设计, 桌面软件, 独立开发
+
+封面
+----
+out/cut-macker-ai-cover.jpg       （1719×1075，B 站默认 16:10）
+out/cut-macker-ai-cover-16x9.jpg  （1920×1080）

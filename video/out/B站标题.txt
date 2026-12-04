@@ -1,0 +1,24 @@
+Cut-Macker v0.15 宣传片 · B 站标题备选（4K60 版）
+
+【推荐】
+0 元建模，直接导 STL！这个开源国产 3D 软件有点猛｜Cut-Macker 0.15
+
+其它备选：
+1. 免费开源的中文 3D 建模软件更新了！Cut-Macker v0.15【4K60】
+2. 不用订阅、不用联网，我把 3D 建模软件做成了这样｜Cut-Macker 更新
+3. 草图 → 实体 → STL 全流程免费，这个开源 3D 软件真能打｜Cut-Macker 0.15
+4. 123D Design 的国产开源替代？Cut-Macker 0.15 更新，Windows/macOS/Linux
+5. 我把 3D 建模的门槛打下来了：开源、免费、中文界面｜Cut-Macker 0.15【4K】
+
+简介：
+开源、免费、中文界面的三维建模软件 Cut-Macker v0.15.0。
+草图 / 拉伸 / 旋转成型 / 放样 / 布尔 / 圆角倒角 / 阵列 / 材质 / STL 导出，
+Windows、macOS、Linux 全平台，完全本地运行，不用登录。
+
+官网：https://cut-macker.zoogle.ltd
+GitHub：https://github.com/peter9130/cut-macker
+QQ 群：1016150102
+
+BGM 为自制免版权音乐，4K60 真机录制。
+
+标签：软件分享、3D建模、开源、CAD、三维设计、独立开发、建模、生产力工具、4K

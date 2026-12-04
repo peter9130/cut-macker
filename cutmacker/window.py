@@ -37,6 +37,7 @@ from PyQt6.QtWidgets import (
 from . import icons, theme
 from .appicon import app_icon
 from .geometry import History, Scene, build_sample_scene, export_stl
+from .mcp_panel import McpPanel
 from .sidebar import SidePanel
 from .topbar import TitleBar, TopBar
 from .updater import HOME_URL, UpdateInfo, UpdateManager, install_update
@@ -90,7 +91,7 @@ class InfoDialog(QDialog):
         title.setStyleSheet(
             f"color: {theme.TEXT}; background: transparent; font-size: {theme.fs(17)}; font-weight: 800; letter-spacing: 1.2px;"
         )
-        sub = QLabel("三维设计  ·  v0.16.1 预览版")
+        sub = QLabel("三维设计  ·  v0.16.2 预览版")
         sub.setStyleSheet(
             f"color: {theme.MUTED}; background: transparent; font-size: {theme.fs(8)}; font-weight: 700; letter-spacing: 1.2px;"
         )
@@ -438,6 +439,7 @@ class MainWindow(QMainWindow):
         clear_action.setEnabled(bool(self.scene.sketches))
         clear_action.triggered.connect(self.viewport.clear_sketches)
         menu.addSeparator()
+        self._action(menu, "MCP 控制面板…", "sparkle", self.show_mcp_panel)
         self._action(menu, "检查更新…", "cloud", self.check_updates_manual)
         self._action(menu, "键盘快捷键", "help", self.show_shortcuts)
         self._action(menu, "关于 Cut-Macker", "material", self.show_about)
@@ -609,6 +611,9 @@ class MainWindow(QMainWindow):
         if self._auto_update_enabled:
             QTimer.singleShot(4000, lambda: self.update_manager.check(silent=True))
             self._update_timer.start()
+
+    def show_mcp_panel(self) -> None:
+        McpPanel(self).exec()
 
     def check_updates_manual(self) -> None:
         self._manual_update_check = True

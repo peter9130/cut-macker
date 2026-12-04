@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import tempfile
 import unittest
 
@@ -34,6 +35,21 @@ class UITests(unittest.TestCase):
     def setUp(self):
         self.window._replace_scene(build_sample_scene(), None)
         self.app.processEvents()
+
+    def test_mcp_panel_opens_and_shows_commands(self):
+        from cutmacker.mcp_config import server_command
+        from cutmacker.mcp_panel import McpPanel
+
+        panel = McpPanel(self.window)
+        try:
+            texts = [child.toPlainText() for child in panel.findChildren(__import__("PyQt6.QtWidgets", fromlist=["QPlainTextEdit"]).QPlainTextEdit)]
+            joined = "\n".join(texts)
+            self.assertIn(server_command(sys.executable if hasattr(sys, "executable") else None) or "-m cutmacker.mcp", joined)
+            self.assertIn("mcpServers", joined)
+            self.assertIn("claude mcp add", joined)
+        finally:
+            panel.deleteLater()
+            self.app.processEvents()
 
     def test_hole_panel_applies_and_records_feature(self):
         self.window._replace_scene(Scene(), None)

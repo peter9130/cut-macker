@@ -2,7 +2,7 @@
 
 **官网**：[cut-macker.zoogle.ltd](https://cut-macker.zoogle.ltd/) · **发布页**：[GitHub Releases](https://github.com/peter9130/cut-macker/releases) · **出品**：[Zoogle](https://www.zoogle.ltd/)
 
-一个用 **Python 3 + PyQt6** 重做的、界面接近 **Autodesk 123D Design** 的跨平台 3D 建模软件预览版。v0.16.1 在中文界面、16 px 圆角桌面窗口和克制视觉的基础上，补上了 **2D 草图 + 拉伸/旋转成型/放样**、**图案/对齐**、**布尔运算**、**抽壳**、**倒角**、**三维文字**、**推拉**、**分割** 与 **按屏幕分辨率自动缩放字体/界面**；基础建模链路（图元、草图、图案、对齐、布尔、抽壳、倒角、文字、推拉、分割、旋转成型、放样、选择、移动、旋转、缩放、圆角、材质、撤销、保存、导出 STL）全部可用。
+一个用 **Python 3 + PyQt6** 重做的、界面接近 **Autodesk 123D Design** 的跨平台 3D 建模软件预览版。v0.16.2 在中文界面、16 px 圆角桌面窗口和克制视觉的基础上，补上了 **2D 草图 + 拉伸/旋转成型/放样**、**图案/对齐**、**布尔运算**、**抽壳**、**倒角**、**三维文字**、**推拉**、**分割** 与 **按屏幕分辨率自动缩放字体/界面**；基础建模链路（图元、草图、图案、对齐、布尔、抽壳、倒角、文字、推拉、分割、旋转成型、放样、选择、移动、旋转、缩放、圆角、材质、撤销、保存、导出 STL）全部可用。
 
 ![Cut-Macker 中文圆角窗口](screenshots/cut-macker-window.png)
 
@@ -348,6 +348,8 @@ Cut-Macker 内置一个 **stdio MCP 服务器**，Claude Code、Codex、Cursor �
 python -m cutmacker.mcp              # 空模型
 python -m cutmacker.mcp part.cutm    # 打开已有工程
 ```
+
+桌面版也可以从品牌菜单打开 **「MCP 控制面板…」**：里面直接给出启动命令、Claude Code 一行命令和 JSON 配置，每块都能一键复制。
 
 Claude Code 里一行接上：
 

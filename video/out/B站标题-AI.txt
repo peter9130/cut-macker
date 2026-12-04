@@ -49,4 +49,5 @@ QQ 群：1016150102
 封面
 ----
 out/cut-macker-ai-cover.jpg       （1719×1075，B 站默认 16:10）
-out/cut-macker-ai-cover-16x9.jpg  （1920×1080）
+out/cut-macker-ai-cover-16x9.jpg  （1920×1080，16:9）
+out/cut-macker-ai-cover-4x3.jpg   （1440×1080，4:3）

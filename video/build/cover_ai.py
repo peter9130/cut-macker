@@ -121,6 +121,40 @@ def cover_1610():
           url_y=1038, out_size=(1719, 1075))
 
 
+def cover_43():
+    """4:3 (1440x1080): stacked layout — text on top, 16:9 screenshot below."""
+    w, h = 1440, 1080
+    x = 64
+    img = base_for(w, h)
+    C.draw_wire_cube(img, 1290, 180, 220, 0.7, 0.45, (201, 183, 236, 34), 2)
+    brand(img, x, 46)
+    C.paste_text(img, (x, 168), "让 AI 帮你", C.F(C.FONT_CJK_B, 66), (240, 234, 250), tracking=2)
+    C.paste_text(img, (x - 2, 236), "一句话建模", C.F(C.FONT_CJK_B, 96), (214, 194, 255), tracking=2)
+    C.paste_text(img, (x, 368), "MCP · 20 个工具 · DeepSeek 大肥鱼",
+                 C.F(C.FONT_CJK_R, 25), (198, 188, 220), tracking=1)
+    # chips, wrapped inside the full width
+    cx, cy = x, 424
+    for label in ("Claude Code", "Codex", "Cursor", "参数化重建"):
+        f = C.F(C.FONT_CJK_B, 20)
+        tw = C.tracked_width(label, f, 1)
+        cw = tw + 36
+        if cx + cw > w - 64:
+            cx = x
+            cy += 54
+        d = C.SDraw(img)
+        d.rounded_rectangle([cx, cy, cx + cw, cy + 44], 22,
+                            fill=(58, 44, 88, 210), outline=(168, 148, 210, 120), width=1)
+        C.paste_text(img, (cx + 19, cy + 9), label, f, (236, 228, 252), tracking=1)
+        cx += cw + 12
+    # 16:9 screenshot, centred, full 960x540
+    C.paste_card(img, FRAME, (240, 492, 1200, 1020), radius=24, zoom=1.05)
+    d = C.SDraw(img)
+    d.rounded_rectangle([1010, 1022, 1366, 1074], 26, fill=(24, 18, 36, 190))
+    C.paste_text(img, (1032, 1036), "cut-macker.zoogle.ltd",
+                 C.F(C.FONT_LATIN_D, 24), (255, 255, 255), tracking=2)
+    save(img, w, h, "cut-macker-ai-cover-4x3")
+
+
 def save(img, w, h, name):
     out = img.convert("RGB").resize((w, h), Image.LANCZOS)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -132,3 +166,4 @@ def save(img, w, h, name):
 if __name__ == "__main__":
     cover_169()
     cover_1610()
+    cover_43()

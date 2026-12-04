@@ -2,7 +2,7 @@
 
 **官网**：[cut-macker.zoogle.ltd](https://cut-macker.zoogle.ltd/) · **发布页**：[GitHub Releases](https://github.com/peter9130/cut-macker/releases) · **出品**：[Zoogle](https://www.zoogle.ltd/)
 
-一个用 **Python 3 + PyQt6** 重做的、界面接近 **Autodesk 123D Design** 的跨平台 3D 建模软件预览版。v0.15.2 在中文界面、16 px 圆角桌面窗口和克制视觉的基础上，补上了 **2D 草图 + 拉伸/旋转成型/放样**、**图案/对齐**、**布尔运算**、**抽壳**、**倒角**、**三维文字**、**推拉**、**分割** 与 **按屏幕分辨率自动缩放字体/界面**；基础建模链路（图元、草图、图案、对齐、布尔、抽壳、倒角、文字、推拉、分割、旋转成型、放样、选择、移动、旋转、缩放、圆角、材质、撤销、保存、导出 STL）全部可用。
+一个用 **Python 3 + PyQt6** 重做的、界面接近 **Autodesk 123D Design** 的跨平台 3D 建模软件预览版。v0.16.0 在中文界面、16 px 圆角桌面窗口和克制视觉的基础上，补上了 **2D 草图 + 拉伸/旋转成型/放样**、**图案/对齐**、**布尔运算**、**抽壳**、**倒角**、**三维文字**、**推拉**、**分割** 与 **按屏幕分辨率自动缩放字体/界面**；基础建模链路（图元、草图、图案、对齐、布尔、抽壳、倒角、文字、推拉、分割、旋转成型、放样、选择、移动、旋转、缩放、圆角、材质、撤销、保存、导出 STL）全部可用。
 
 ![Cut-Macker 中文圆角窗口](screenshots/cut-macker-window.png)
 
@@ -119,6 +119,16 @@ macOS 用 DMG（内含「拖到应用程序」快捷方式），Windows 用 Inno
 ![倒角参数](screenshots/cut-macker-chamfer.png)
 
 ![倒角结果](screenshots/cut-macker-chamfer-result.png)
+
+### 扫掠、打孔与参数化
+
+顶栏「扫掠」把选中草图的第一段闭合轮廓沿直线 / 圆弧 / 螺旋路径扫成实体；「打孔」在选中实体顶面钻孔，支持通孔、盲孔、柱形沉头、锥形沉头与螺纹螺距（螺纹按螺距近似生成）。
+
+![打孔面板](screenshots/cut-macker-hole.png)
+
+![扫掠面板](screenshots/cut-macker-sweep.png)
+
+参数化：命名参数可写成表达式（`inner = width - 2*wall`、`sqrt(w**2 + h**2)`），改一个参数就按特征日志重建整个模型——界面和 MCP 都走同一套特征层，`.cutm` 会保存参数与特征，重开后可继续改参数重建。表达式只走 AST 白名单求值，不会执行代码。
 
 ### 三维文字
 

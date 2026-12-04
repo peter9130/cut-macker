@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cut-macker"
-version = "0.15.2"
+version = "0.16.0"
 description = "A calm, cross-platform 3D design studio with a 123D-inspired, lavender interface."
 license = { text = "GPL-3.0-only" }
 classifiers = [

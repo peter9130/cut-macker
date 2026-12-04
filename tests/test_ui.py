@@ -36,6 +36,24 @@ class UITests(unittest.TestCase):
         self.window._replace_scene(build_sample_scene(), None)
         self.app.processEvents()
 
+    def test_brand_menu_has_mcp_panel_entry(self):
+        from PyQt6.QtWidgets import QMenu
+
+        captured = {}
+        original = QMenu.exec
+
+        def fake_exec(self, *args, **kwargs):
+            captured["titles"] = [action.text() for action in self.actions()]
+            return None
+
+        QMenu.exec = fake_exec
+        try:
+            self.window.show_project_menu()
+        finally:
+            QMenu.exec = original
+        self.assertIn("MCP 控制面板…", captured["titles"])
+        self.assertIn("检查更新…", captured["titles"])
+
     def test_mcp_panel_opens_and_shows_commands(self):
         from cutmacker.mcp_config import server_command
         from cutmacker.mcp_panel import McpPanel

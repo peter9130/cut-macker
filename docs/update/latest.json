@@ -1,105 +1,105 @@
 {
   "schema": 1,
-  "version": "0.16.0",
-  "tag": "v0.16.0",
-  "name": "Cut-Macker 0.16.0",
-  "page_url": "https://github.com/peter9130/cut-macker/releases/tag/v0.16.0",
+  "version": "0.16.1",
+  "tag": "v0.16.1",
+  "name": "Cut-Macker 0.16.1",
+  "page_url": "https://github.com/peter9130/cut-macker/releases/tag/v0.16.1",
   "home_url": "https://cut-macker.zoogle.ltd",
-  "notes": "Cut-Macker **0.16.0** —— 用 Python 3 + PyQt6 写的淡紫色中文 3D 建模工作台，界面接近 Autodesk 123D Design。\n\n## 下载\n\n| 平台 | 文件 | 说明 |\n|---|---|---|\n| macOS Apple Silicon | `Cut-Macker-0.16.0-macOS-arm64.dmg` | 打开后把 Cut-Macker 拖进「应用程序」；ad-hoc 签名，未公证 |\n| macOS Intel | `Cut-Macker-0.16.0-macOS-x86_64.dmg` | 同上，Intel Mac 用 |\n| Windows 10/11 x64 | `Cut-Macker-0.16.0-Windows-x64-Setup.exe` | 安装程序：开始菜单 + 卸载项，可选桌面图标 |\n| Linux x64 | `Cut-Macker-0.16.0-Linux-x86_64.tar.gz` | 解压后 `./Cut-Macker/Cut-Macker` |\n| 免安装版 | `...-macOS-*.zip`、`...-Windows-x64.zip` | 不想安装时用压缩包，解压即运行 |\n| 校验 | `SHA256SUMS.txt` | `shasum -a 256 -c SHA256SUMS.txt` |\n| 说明 | `README-packaging.txt` | 安装 / 运行时依赖说明 |\n\n> macOS 首次打开若提示「无法验证开发者」：右键 → 打开，或执行\n> `xattr -dr com.apple.quarantine \"/Applications/Cut-Macker.app\"`。\n> Linux 若缺少 Qt 平台插件，见 `Cut-Macker/README.txt` 里的依赖列表。\n\n## 这一版能做什么\n\n- **纯 QPainter 软渲染**：不需要 OpenGL，兼容老显卡和远程桌面；Y-up、单位 mm。\n- **扫掠 / 打孔 / 螺纹**：草图轮廓沿直线、圆弧或螺旋路径扫掠成实体；顶面孔特征支持通孔、盲孔、沉头、锥沉头与近似螺纹。\n- **参数化**：命名参数 + 表达式（AST 白名单，不执行代码），改参数按特征日志重建整个模型，`.cutm` 保存参数与特征。\n- **建模链路**：6 种图元 → 2D 草图（矩形 / 圆 / 折线 / 多边形）→ 拉伸 / 旋转成型 / 放样 → 图案（矩形 / 圆周 / 镜像）、对齐、布尔（合并 / 相减 / 相交）、抽壳、圆角、倒角、三维文字、顶面推拉、平面分割。\n- **编辑**：选择 / 框选、移动 / 旋转 / 缩放、XYZ 轴向拖拽手柄（移动为箭头、缩放为方块，拖动单轴只改变该轴）、材质、测量。\n- **草图拉伸轴**：选中保留草图后画布上出现一根向上的绿色手柄，往上拖即可按高度拉伸成实体。\n- **界面**：无边框 16 px 圆角中文窗口、View Cube、右侧设计面板、底部上下文工具条；字体按屏幕高度 92%–122% 自动缩放，`--ui-scale` 可覆盖。\n- **文件**：`.cutm` 工程保存 / 打开、二进制 STL 导出、撤销重做。\n- **自动更新**：启动后静默检查 GitHub Releases，确认后下载并用 `SHA256SUMS.txt` 校验，再按平台安装重启。\n- **国内网络**：更新检查先读官网 `update/latest.json`（读不到再回退 GitHub API），下载依次尝试直连与镜像，并始终用 SHA-256 校验；全部失败时弹窗提供手动下载入口。\n- **性能**：BSP 排序 + 渲染缓存、交互节流、草图底图缓存。\n\n## 安装包由 CI 构建\n\n三个平台的原生包由 GitHub Actions 在 tag 推送时构建：[`.github/workflows/release.yml`](https://github.com/peter9130/cut-macker/blob/master/.github/workflows/release.yml)。\nmacOS 出 DMG（PyInstaller `.app` + ad-hoc 签名 + hdiutil 镜像），Windows 出 Inno Setup 安装程序，Linux 出 PyInstaller 目录包。\n\n## 快捷键\n\n`K` 草图 · `M` 移动 · `R` 旋转 · `S` 缩放 · `F` 适配视图 · `Ctrl+Z / Shift+Ctrl+Z` 撤销重做\n\n## 已知限制\n\n- 尚无扫掠、逐边圆角、面 / 边 / 顶点直接编辑、草图约束、任意草图平面与任意旋转轴。\n- macOS 包未公证（无 Apple Developer 账号），需右键打开；Windows / Linux 未做代码签名。\n- 源码与截图见仓库 [README](https://github.com/peter9130/cut-macker#readme)。\n",
+  "notes": "Cut-Macker **0.16.1** —— 用 Python 3 + PyQt6 写的淡紫色中文 3D 建模工作台，界面接近 Autodesk 123D Design。\n\n## 下载\n\n| 平台 | 文件 | 说明 |\n|---|---|---|\n| macOS Apple Silicon | `Cut-Macker-0.16.1-macOS-arm64.dmg` | 打开后把 Cut-Macker 拖进「应用程序」；ad-hoc 签名，未公证 |\n| macOS Intel | `Cut-Macker-0.16.1-macOS-x86_64.dmg` | 同上，Intel Mac 用 |\n| Windows 10/11 x64 | `Cut-Macker-0.16.1-Windows-x64-Setup.exe` | 安装程序：开始菜单 + 卸载项，可选桌面图标 |\n| Linux x64 | `Cut-Macker-0.16.1-Linux-x86_64.tar.gz` | 解压后 `./Cut-Macker/Cut-Macker` |\n| 免安装版 | `...-macOS-*.zip`、`...-Windows-x64.zip` | 不想安装时用压缩包，解压即运行 |\n| 校验 | `SHA256SUMS.txt` | `shasum -a 256 -c SHA256SUMS.txt` |\n| 说明 | `README-packaging.txt` | 安装 / 运行时依赖说明 |\n\n> macOS 首次打开若提示「无法验证开发者」：右键 → 打开，或执行\n> `xattr -dr com.apple.quarantine \"/Applications/Cut-Macker.app\"`。\n> Linux 若缺少 Qt 平台插件，见 `Cut-Macker/README.txt` 里的依赖列表。\n\n## 这一版能做什么\n\n- **纯 QPainter 软渲染**：不需要 OpenGL，兼容老显卡和远程桌面；Y-up、单位 mm。\n- **扫掠 / 打孔 / 螺纹**：草图轮廓沿直线、圆弧或螺旋路径扫掠成实体；顶面孔特征支持通孔、盲孔、沉头、锥沉头与近似螺纹。\n- **参数化**：命名参数 + 表达式（AST 白名单，不执行代码），改参数按特征日志重建整个模型，`.cutm` 保存参数与特征。\n- **建模链路**：6 种图元 → 2D 草图（矩形 / 圆 / 折线 / 多边形）→ 拉伸 / 旋转成型 / 放样 → 图案（矩形 / 圆周 / 镜像）、对齐、布尔（合并 / 相减 / 相交）、抽壳、圆角、倒角、三维文字、顶面推拉、平面分割。\n- **编辑**：选择 / 框选、移动 / 旋转 / 缩放、XYZ 轴向拖拽手柄（移动为箭头、缩放为方块，拖动单轴只改变该轴）、材质、测量。\n- **草图拉伸轴**：选中保留草图后画布上出现一根向上的绿色手柄，往上拖即可按高度拉伸成实体。\n- **界面**：无边框 16 px 圆角中文窗口、View Cube、右侧设计面板、底部上下文工具条；字体按屏幕高度 92%–122% 自动缩放，`--ui-scale` 可覆盖。\n- **文件**：`.cutm` 工程保存 / 打开、二进制 STL 导出、撤销重做。\n- **自动更新**：启动后静默检查 GitHub Releases，确认后下载并用 `SHA256SUMS.txt` 校验，再按平台安装重启。\n- **国内网络**：更新检查先读官网 `update/latest.json`（读不到再回退 GitHub API），下载依次尝试直连与镜像，并始终用 SHA-256 校验；全部失败时弹窗提供手动下载入口。\n- **性能**：BSP 排序 + 渲染缓存、交互节流、草图底图缓存。\n\n## 安装包由 CI 构建\n\n三个平台的原生包由 GitHub Actions 在 tag 推送时构建：[`.github/workflows/release.yml`](https://github.com/peter9130/cut-macker/blob/master/.github/workflows/release.yml)。\nmacOS 出 DMG（PyInstaller `.app` + ad-hoc 签名 + hdiutil 镜像），Windows 出 Inno Setup 安装程序，Linux 出 PyInstaller 目录包。\n\n## 快捷键\n\n`K` 草图 · `M` 移动 · `R` 旋转 · `S` 缩放 · `F` 适配视图 · `Ctrl+Z / Shift+Ctrl+Z` 撤销重做\n\n## 已知限制\n\n- 尚无扫掠、逐边圆角、面 / 边 / 顶点直接编辑、草图约束、任意草图平面与任意旋转轴。\n- macOS 包未公证（无 Apple Developer 账号），需右键打开；Windows / Linux 未做代码签名。\n- 源码与截图见仓库 [README](https://github.com/peter9130/cut-macker#readme)。\n",
   "checksums": {
     "sha256sums": {
-      "Cut-Macker-0.16.0-Linux-x86_64.tar.gz": "496b49ef66bdac3d16749f57e8af41f116c4ff58963d6098c329b7c5d7bbc4a2",
-      "Cut-Macker-0.16.0-Windows-x64-Setup.exe": "c8e37ae39407f3d5f03e6b7d88d367a4ba808a1c970ccb78037189f8e7c8273a",
-      "Cut-Macker-0.16.0-Windows-x64.zip": "5759c3635e8254ad19a8280ca4a7a34c0d1ca355d36b73b8646b4b92300c0279",
-      "Cut-Macker-0.16.0-macOS-arm64.dmg": "7cf52e437dc48000b321071b0178ff08002804d99bd4ce719a55c637a5ecccf6",
-      "Cut-Macker-0.16.0-macOS-arm64.zip": "2f381732283da3b3d3a7bde0a1dc0c91107595a622a4d94bd3a872200b4ef962",
-      "Cut-Macker-0.16.0-macOS-x86_64.dmg": "39ceec588c5d4e266998c6b790756172afba44f936171f6b7041e5c06ed685f8",
-      "Cut-Macker-0.16.0-macOS-x86_64.zip": "10e45f10c0f880c6d43c274fc8e101d36619ad5dfc5699e6a16391f6781c4951",
-      "README-packaging.txt": "a89f03357b8784b1af679c2583b9159fe84090ff4f80d45304fa5fb7b4d7f945"
+      "Cut-Macker-0.16.1-Linux-x86_64.tar.gz": "1eadcb7dd6a31cfbddad3318b0755fbba5280093738b575b410cb7cc01cc057b",
+      "Cut-Macker-0.16.1-Windows-x64-Setup.exe": "ccb1ebf46ad896dfff116df48721707dc8811061363b3a3754166bb8cb7f8f5c",
+      "Cut-Macker-0.16.1-Windows-x64.zip": "97826afc4233ee11774d7f9f1febf4f56d69db9cd814872423ddcdde769099f4",
+      "Cut-Macker-0.16.1-macOS-arm64.dmg": "2400f48d0ff89b87118a08188f1df8802008a45f4f1167181c62c0427bf9cf68",
+      "Cut-Macker-0.16.1-macOS-arm64.zip": "5de0aef45db168ebd07865902da815f833622c3713ae0e6e444dc4661aea236f",
+      "Cut-Macker-0.16.1-macOS-x86_64.dmg": "b2967fa377cf11c97d9b6f1d5eecebb6aa646288270859f6bcfce5787ee9f1be",
+      "Cut-Macker-0.16.1-macOS-x86_64.zip": "78b2227897659f7a72ff52c9c717e2a2bc4327143c19fef1b4d54440bcf16364",
+      "README-packaging.txt": "f5f7688d7aae1250e8bd37e81a84e7054a0629c04f7a6a93ce132e0217226a93"
     },
     "urls": [
-      "https://github.com/peter9130/cut-macker/releases/download/v0.16.0/SHA256SUMS.txt",
-      "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/SHA256SUMS.txt",
-      "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/SHA256SUMS.txt",
-      "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/SHA256SUMS.txt"
+      "https://github.com/peter9130/cut-macker/releases/download/v0.16.1/SHA256SUMS.txt",
+      "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/SHA256SUMS.txt",
+      "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/SHA256SUMS.txt",
+      "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/SHA256SUMS.txt"
     ]
   },
   "assets": [
     {
-      "name": "Cut-Macker-0.16.0-Linux-x86_64.tar.gz",
-      "size": 73679827,
-      "sha256": "496b49ef66bdac3d16749f57e8af41f116c4ff58963d6098c329b7c5d7bbc4a2",
+      "name": "Cut-Macker-0.16.1-Linux-x86_64.tar.gz",
+      "size": 73694457,
+      "sha256": "1eadcb7dd6a31cfbddad3318b0755fbba5280093738b575b410cb7cc01cc057b",
       "urls": [
-        "https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Linux-x86_64.tar.gz",
-        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Linux-x86_64.tar.gz",
-        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Linux-x86_64.tar.gz",
-        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Linux-x86_64.tar.gz"
+        "https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Linux-x86_64.tar.gz",
+        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Linux-x86_64.tar.gz",
+        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Linux-x86_64.tar.gz",
+        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Linux-x86_64.tar.gz"
       ]
     },
     {
-      "name": "Cut-Macker-0.16.0-macOS-arm64.dmg",
-      "size": 30223206,
-      "sha256": "7cf52e437dc48000b321071b0178ff08002804d99bd4ce719a55c637a5ecccf6",
+      "name": "Cut-Macker-0.16.1-macOS-arm64.dmg",
+      "size": 30254618,
+      "sha256": "2400f48d0ff89b87118a08188f1df8802008a45f4f1167181c62c0427bf9cf68",
       "urls": [
-        "https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-arm64.dmg",
-        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-arm64.dmg",
-        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-arm64.dmg",
-        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-arm64.dmg"
+        "https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-arm64.dmg",
+        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-arm64.dmg",
+        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-arm64.dmg",
+        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-arm64.dmg"
       ]
     },
     {
-      "name": "Cut-Macker-0.16.0-macOS-arm64.zip",
-      "size": 26667342,
-      "sha256": "2f381732283da3b3d3a7bde0a1dc0c91107595a622a4d94bd3a872200b4ef962",
+      "name": "Cut-Macker-0.16.1-macOS-arm64.zip",
+      "size": 26680167,
+      "sha256": "5de0aef45db168ebd07865902da815f833622c3713ae0e6e444dc4661aea236f",
       "urls": [
-        "https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-arm64.zip",
-        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-arm64.zip",
-        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-arm64.zip",
-        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-arm64.zip"
+        "https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-arm64.zip",
+        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-arm64.zip",
+        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-arm64.zip",
+        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-arm64.zip"
       ]
     },
     {
-      "name": "Cut-Macker-0.16.0-macOS-x86_64.dmg",
-      "size": 32053994,
-      "sha256": "39ceec588c5d4e266998c6b790756172afba44f936171f6b7041e5c06ed685f8",
+      "name": "Cut-Macker-0.16.1-macOS-x86_64.dmg",
+      "size": 32063093,
+      "sha256": "b2967fa377cf11c97d9b6f1d5eecebb6aa646288270859f6bcfce5787ee9f1be",
       "urls": [
-        "https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-x86_64.dmg",
-        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-x86_64.dmg",
-        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-x86_64.dmg",
-        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-x86_64.dmg"
+        "https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-x86_64.dmg",
+        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-x86_64.dmg",
+        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-x86_64.dmg",
+        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-x86_64.dmg"
       ]
     },
     {
-      "name": "Cut-Macker-0.16.0-macOS-x86_64.zip",
-      "size": 28211274,
-      "sha256": "10e45f10c0f880c6d43c274fc8e101d36619ad5dfc5699e6a16391f6781c4951",
+      "name": "Cut-Macker-0.16.1-macOS-x86_64.zip",
+      "size": 28224200,
+      "sha256": "78b2227897659f7a72ff52c9c717e2a2bc4327143c19fef1b4d54440bcf16364",
       "urls": [
-        "https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-x86_64.zip",
-        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-x86_64.zip",
-        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-x86_64.zip",
-        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-macOS-x86_64.zip"
+        "https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-x86_64.zip",
+        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-x86_64.zip",
+        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-x86_64.zip",
+        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-macOS-x86_64.zip"
       ]
     },
     {
-      "name": "Cut-Macker-0.16.0-Windows-x64-Setup.exe",
-      "size": 26981333,
-      "sha256": "c8e37ae39407f3d5f03e6b7d88d367a4ba808a1c970ccb78037189f8e7c8273a",
+      "name": "Cut-Macker-0.16.1-Windows-x64-Setup.exe",
+      "size": 27003299,
+      "sha256": "ccb1ebf46ad896dfff116df48721707dc8811061363b3a3754166bb8cb7f8f5c",
       "urls": [
-        "https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Windows-x64-Setup.exe",
-        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Windows-x64-Setup.exe",
-        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Windows-x64-Setup.exe",
-        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Windows-x64-Setup.exe"
+        "https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Windows-x64-Setup.exe",
+        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Windows-x64-Setup.exe",
+        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Windows-x64-Setup.exe",
+        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Windows-x64-Setup.exe"
       ]
     },
     {
-      "name": "Cut-Macker-0.16.0-Windows-x64.zip",
-      "size": 37809578,
-      "sha256": "5759c3635e8254ad19a8280ca4a7a34c0d1ca355d36b73b8646b4b92300c0279",
+      "name": "Cut-Macker-0.16.1-Windows-x64.zip",
+      "size": 37819985,
+      "sha256": "97826afc4233ee11774d7f9f1febf4f56d69db9cd814872423ddcdde769099f4",
       "urls": [
-        "https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Windows-x64.zip",
-        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Windows-x64.zip",
-        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Windows-x64.zip",
-        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.0/Cut-Macker-0.16.0-Windows-x64.zip"
+        "https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Windows-x64.zip",
+        "https://ghfast.top/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Windows-x64.zip",
+        "https://gh-proxy.com/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Windows-x64.zip",
+        "https://ghproxy.net/https://github.com/peter9130/cut-macker/releases/download/v0.16.1/Cut-Macker-0.16.1-Windows-x64.zip"
       ]
     }
   ]

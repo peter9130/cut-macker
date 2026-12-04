@@ -24,6 +24,17 @@ pip install -e .
 cut-macker-mcp
 ```
 
+**用安装包里的桌面程序**（DMG / 安装器）也能起 MCP，不必装 Python：
+
+```bash
+# macOS
+"/Applications/Cut-Macker.app/Contents/MacOS/Cut-Macker" --mcp
+# Windows（安装目录）
+"C:\Program Files\Cut-Macker\Cut-Macker.exe" --mcp
+```
+
+客户端里把 command 指向这个可执行文件、args 写 `["--mcp"]` 即可。
+
 ## 接入客户端
 
 **Claude Code**

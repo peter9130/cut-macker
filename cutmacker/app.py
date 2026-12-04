@@ -27,6 +27,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--tool", choices=["select", "move", "rotate", "scale"], default="select")
     parser.add_argument("--delay", type=int, default=900, help="Capture delay in milliseconds")
     parser.add_argument("--ui-scale", dest="ui_scale", type=float, default=None, help="Override automatic UI scale (0.85-1.22)")
+    parser.add_argument("--mcp", action="store_true", help="Run the stdio MCP server instead of the GUI")
     return parser.parse_args(argv)
 
 
@@ -85,6 +86,12 @@ def build_application(argv: list[str] | None = None) -> tuple[QApplication, Main
 
 
 def run(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--mcp" in argv:
+        # Headless: never create a QApplication, so this works over SSH/CI.
+        from .mcp import main as mcp_main
+
+        return mcp_main([a for a in argv if a != "--mcp"])
     app, window, args = build_application(argv)
     window.show()
 

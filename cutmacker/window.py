@@ -90,7 +90,7 @@ class InfoDialog(QDialog):
         title.setStyleSheet(
             f"color: {theme.TEXT}; background: transparent; font-size: {theme.fs(17)}; font-weight: 800; letter-spacing: 1.2px;"
         )
-        sub = QLabel("三维设计  ·  v0.16.0 预览版")
+        sub = QLabel("三维设计  ·  v0.16.1 预览版")
         sub.setStyleSheet(
             f"color: {theme.MUTED}; background: transparent; font-size: {theme.fs(8)}; font-weight: 700; letter-spacing: 1.2px;"
         )

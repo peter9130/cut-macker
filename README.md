@@ -330,6 +330,23 @@ python3 -m unittest discover -s tests -v
 
 包含 82 个测试：图元与草图几何、挤出与复合网格序列化、圆角、撤销历史、STL 结构、离屏 UI、工具切换、材质、缓存和截图。
 
+## MCP：让 AI 代理直接建模
+
+Cut-Macker 内置一个 **stdio MCP 服务器**，Claude Code、Codex、Cursor 等客户端可以把自然语言变成真实的建模操作——不加窗口、纯几何内核运行，跑在服务器上也行：
+
+```bash
+python -m cutmacker.mcp              # 空模型
+python -m cutmacker.mcp part.cutm    # 打开已有工程
+```
+
+Claude Code 里一行接上：
+
+```bash
+claude mcp add cut-macker -- python -m cutmacker.mcp
+```
+
+可用工具：`add_primitive`、`transform`、`boolean`、`extrude`、`sweep`、`drill_holes`、`threaded_rod`、`measure`、`export_stl`、`save_project`、`load_project`、`undo` / `redo` 等 16 个；每次建模都进撤销栈，STL 导出与 `.cutm` 保存和界面完全一致。详见 [MCP.md](MCP.md)。
+
 ## 交流
 
 有问题、想提需求，或者想看看别人怎么用，可以加官方 QQ 群 **1016150102**（Cut-macker官方交流群）：

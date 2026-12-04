@@ -19,6 +19,7 @@ dependencies = ["PyQt6>=6.5"]
 
 [project.scripts]
 cut-macker = "cutmacker.app:run"
+cut-macker-mcp = "cutmacker.mcp:main"
 
 [tool.setuptools.packages.find]
 include = ["cutmacker*"]

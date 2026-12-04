@@ -202,6 +202,8 @@ class TopBar(QWidget):
             ("chamfer", "倒角：将锐边切成平直斜面", "chamfer"),
             ("shell", "抽壳", "shell"),
             ("split", "分割：用坐标平面切分实体", "split"),
+            ("hole", "打孔：在选中实体上钻孔，可沉头/螺纹", "hole"),
+            ("sweep", "扫掠：把选中的草图沿路径扫成实体", "sweep"),
         ]:
             btn = self._toolbar_button(icon, label)
             btn.clicked.connect(lambda _checked=False, a=action: self.action_requested.emit(a))

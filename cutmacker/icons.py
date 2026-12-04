@@ -83,6 +83,8 @@ _ICON_BODIES: dict[str, str] = {
     "circle2d": '<circle cx="12" cy="12" r="8.4"/><path d="M12 12h5.5" opacity=".45"/><circle cx="12" cy="12" r="1" fill="$C" stroke="none"/>',
     "polyline": '<path d="m3.8 17.6 4.4-9 5.1 5.2 6.9-8.7"/><circle cx="3.8" cy="17.6" r="1.3" fill="$C" stroke="none"/><circle cx="8.2" cy="8.6" r="1.3" fill="$C" stroke="none"/><circle cx="13.3" cy="13.8" r="1.3" fill="$C" stroke="none"/><circle cx="20.2" cy="5.1" r="1.3" fill="$C" stroke="none"/>',
     "polygon2d": '<path d="m12 3.3 7.5 4.3v8.8L12 20.7l-7.5-4.3V7.6L12 3.3Z"/><circle cx="12" cy="12" r="1.2" fill="$C" stroke="none"/>',
+    "hole": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.3"/><path d="M12 3.8v2.6M12 17.6v2.6" opacity=".45"/>',
+    "sweep": '<path d="M3.8 18c3.2-9.4 13.2-9.4 16.4 0" stroke-dasharray="2.6 2.4"/><circle cx="4.6" cy="18" r="2"/><circle cx="19.4" cy="18" r="2" opacity=".5"/><path d="M12 9.2V3.6M9.7 5.9 12 3.6l2.3 2.3" opacity=".8"/>',
     "pattern": '<rect x="3.8" y="3.8" width="5.4" height="5.4" rx=".8"/><rect x="14.8" y="3.8" width="5.4" height="5.4" rx=".8"/><rect x="3.8" y="14.8" width="5.4" height="5.4" rx=".8"/><rect x="14.8" y="14.8" width="5.4" height="5.4" rx=".8" opacity=".55"/>',
     "align": '<path d="M4 3.5v17"/><rect x="7.6" y="6.8" width="11.8" height="4.2" rx=".8"/><rect x="7.6" y="13.6" width="7.4" height="4.2" rx=".8" opacity=".55"/>',
     "user": '<circle cx="12" cy="8.2" r="3.5"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>',

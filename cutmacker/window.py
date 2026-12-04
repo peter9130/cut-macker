@@ -549,6 +549,10 @@ class MainWindow(QMainWindow):
             self.viewport.open_shell_panel()
         elif action == "split":
             self.viewport.open_split_panel()
+        elif action == "hole":
+            self.viewport.open_hole_panel()
+        elif action == "sweep":
+            self.viewport.open_sweep_panel()
         elif action == "combine":
             self.toast.show_message("布尔合并将在下一版加入。", "info", 3200)
         elif action == "text":

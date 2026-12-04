@@ -36,9 +36,11 @@ from . import icons, theme
 
 MOD = "⌘" if sys.platform == "darwin" else "Ctrl"
 DEL = "⌫" if sys.platform == "darwin" else "Del"
+from .build import apply_feature, record
 from .chamfer import build_chamfered_box, inspect_chamfer
 from .chamfer_panel import ChamferPanel
 from .csg import boolean_mesh
+from .feature_panels import HolePanel, SweepPanel
 from .fillet import FilletInfo, build_rounded_mesh, inspect_mesh
 from .fillet_panel import FilletPanel
 from .geometry import (
@@ -59,6 +61,7 @@ from .geometry import (
 from .pattern_panel import PatternPanel
 from .pull import pull_info, pull_object
 from .pull_panel import PullPanel
+from .params import ParameterSet
 from .patterns import aligned_positions, circular_copies, mirrored_copies, rectangular_copies, selection_center
 from .loft import loft_profiles
 from .loft_panel import LoftPanel
@@ -606,6 +609,9 @@ class Viewport(QWidget):
         self._pattern_panel: PatternPanel | None = None
         self._shell_panel: ShellPanel | None = None
         self._chamfer_panel: ChamferPanel | None = None
+        self._hole_panel: HolePanel | None = None
+        self._sweep_panel: SweepPanel | None = None
+        self._sweep_profile: SketchProfile | None = None
         self._text_panel: TextPanel | None = None
         self._split_panel: SplitPanel | None = None
         self._pull_panel: PullPanel | None = None
@@ -2183,6 +2189,168 @@ class Viewport(QWidget):
     # ------------------------------------------------------------------
     # Chamfer
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    # Holes and sweep
+    # ------------------------------------------------------------------
+    def open_hole_panel(self) -> None:
+        for close in (
+            self._close_pattern_panel,
+            self._close_shell_panel,
+            self._close_chamfer_panel,
+            self._close_text_panel,
+            self._close_split_panel,
+            self._close_pull_panel,
+            self._close_sweep_panel,
+            self._close_hole_panel,
+        ):
+            close()
+        self.cancel_fillet()
+        selected = self.scene.selected
+        if len(selected) != 1 or selected[0].mesh.kind == "sketch":
+            self.toast_requested.emit("请选择一个实体来打孔", "info")
+            return
+        obj = selected[0]
+        panel = HolePanel(obj.name, obj.mesh.size()[1], self)
+        panel.apply_requested.connect(self._apply_hole)
+        panel.cancel_requested.connect(self._close_hole_panel)
+        self._hole_panel = panel
+        self._layout_hole_panel()
+        panel.show()
+        panel.raise_()
+        panel.setFocus()
+        self.hint.hide()
+
+    def _close_hole_panel(self) -> None:
+        if self._hole_panel is None:
+            return
+        panel = self._hole_panel
+        self._hole_panel = None
+        panel.hide()
+        panel.deleteLater()
+        self.hint.setVisible(not self.scene.selected and not self._sketch_mode)
+
+    def _layout_hole_panel(self) -> None:
+        if self._hole_panel is None:
+            return
+        panel = self._hole_panel
+        x = (self.width() - panel.width()) // 2
+        y = self.height() - theme.px(56) - panel.height() - theme.px(12)
+        panel.move(max(theme.px(10), x), max(theme.px(14), y))
+
+    def _apply_hole(self, options: dict) -> None:
+        selected = self.scene.selected
+        if len(selected) != 1:
+            self._close_hole_panel()
+            self.toast_requested.emit("请选择一个实体来打孔", "info")
+            return
+        obj = selected[0]
+        args = {"target": obj.name, "holes": [dict(options)], "segments": 48}
+        if self.history:
+            self.history.begin()
+        try:
+            apply_feature(self.scene, ParameterSet(self.scene.params), "drill_holes", args)
+            record(self.scene, "drill_holes", args)
+        except Exception as exc:
+            if self.history:
+                self.history.cancel()
+            self._close_hole_panel()
+            self.toast_requested.emit(f"打孔失败：{exc}", "info")
+            return
+        if self.history:
+            self.history.commit()
+        self.scene.dirty = True
+        self.renderer.invalidate_cache()
+        self._close_hole_panel()
+        self._notify_selection()
+        self._notify_object_changed()
+        self.structure_changed.emit()
+        diameter = options.get("diameter", 0)
+        self.toast_requested.emit(f"打孔完成 · ⌀{diameter:.1f} mm", "success")
+
+    def open_sweep_panel(self) -> None:
+        for close in (
+            self._close_pattern_panel,
+            self._close_shell_panel,
+            self._close_chamfer_panel,
+            self._close_text_panel,
+            self._close_split_panel,
+            self._close_pull_panel,
+            self._close_sweep_panel,
+            self._close_hole_panel,
+        ):
+            close()
+        self.cancel_fillet()
+        profile: SketchProfile | None = None
+        label = "未选中草图 · 使用 20×20 正方形"
+        for obj in self.scene.selected:
+            profiles = profiles_from_sketch_object(obj)
+            if profiles:
+                profile = profiles[0]
+                label = f"{obj.name} · {profile.label}（{len(profile.points)} 点）"
+                break
+        if profile is None:
+            profile = SketchProfile([(-10.0, -10.0), (10.0, -10.0), (10.0, 10.0), (-10.0, 10.0)])
+        self._sweep_profile = profile
+        panel = SweepPanel(label, self)
+        panel.apply_requested.connect(self._apply_sweep)
+        panel.cancel_requested.connect(self._close_sweep_panel)
+        self._sweep_panel = panel
+        self._layout_sweep_panel()
+        panel.show()
+        panel.raise_()
+        panel.setFocus()
+        self.hint.hide()
+
+    def _close_sweep_panel(self) -> None:
+        if self._sweep_panel is None:
+            return
+        panel = self._sweep_panel
+        self._sweep_panel = None
+        self._sweep_profile = None
+        panel.hide()
+        panel.deleteLater()
+        self.hint.setVisible(not self.scene.selected and not self._sketch_mode)
+
+    def _layout_sweep_panel(self) -> None:
+        if self._sweep_panel is None:
+            return
+        panel = self._sweep_panel
+        x = (self.width() - panel.width()) // 2
+        y = self.height() - theme.px(56) - panel.height() - theme.px(12)
+        panel.move(max(theme.px(10), x), max(theme.px(14), y))
+
+    def _apply_sweep(self, options: dict) -> None:
+        profile = self._sweep_profile
+        if profile is None:
+            self._close_sweep_panel()
+            return
+        args = {
+            "points": [[float(x), float(z)] for x, z in profile.points],
+            "path": [[float(v) for v in point] for point in options.get("path", [])],
+            "steps": int(options.get("steps", 48)),
+            "closed_path": bool(options.get("closed_path", False)),
+        }
+        if self.history:
+            self.history.begin()
+        try:
+            apply_feature(self.scene, ParameterSet(self.scene.params), "sweep", args)
+            record(self.scene, "sweep", args)
+        except Exception as exc:
+            if self.history:
+                self.history.cancel()
+            self._close_sweep_panel()
+            self.toast_requested.emit(f"扫掠失败：{exc}", "info")
+            return
+        if self.history:
+            self.history.commit()
+        self.scene.dirty = True
+        self.renderer.invalidate_cache()
+        self._close_sweep_panel()
+        self._notify_selection()
+        self._notify_object_changed()
+        self.structure_changed.emit()
+        self.toast_requested.emit("扫掠完成", "success")
+
     def open_chamfer_panel(self) -> None:
         self._close_pattern_panel()
         self._close_shell_panel()

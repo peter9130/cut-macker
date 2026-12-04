@@ -35,6 +35,58 @@ class UITests(unittest.TestCase):
         self.window._replace_scene(build_sample_scene(), None)
         self.app.processEvents()
 
+    def test_hole_panel_applies_and_records_feature(self):
+        self.window._replace_scene(Scene(), None)
+        viewport = self.window.viewport
+        obj = viewport.scene.add_primitive("box", params={"width": 40, "height": 10, "depth": 40})
+        viewport.scene.select(obj)
+        viewport.open_hole_panel()
+        self.app.processEvents()
+        self.assertIsNotNone(viewport._hole_panel)
+
+        viewport._apply_hole(
+            {
+                "diameter": 8.0,
+                "depth": 0.0,
+                "sink": "",
+                "sink_diameter": 0.0,
+                "sink_depth": 0.0,
+                "thread_pitch": 0.0,
+                "x": 0.0,
+                "z": 0.0,
+            }
+        )
+        self.app.processEvents()
+        self.assertIsNone(viewport._hole_panel)
+        self.assertEqual(len(viewport.scene.objects), 1)
+        self.assertIn("打孔", viewport.scene.objects[0].name)
+        self.assertEqual(viewport.scene.features[-1]["op"], "drill_holes")
+
+    def test_sweep_panel_builds_solid_from_selected_sketch(self):
+        from cutmacker.sketch import SketchProfile, make_sketch_object
+
+        scene = Scene()
+        sketch = make_sketch_object(
+            [SketchProfile([(-5.0, -5.0), (5.0, -5.0), (5.0, 5.0), (-5.0, 5.0)])],
+            "草图",
+        )
+        scene.add(sketch, select=True)
+        self.window._replace_scene(scene, None)
+        viewport = self.window.viewport
+        viewport.scene.select(sketch)
+        viewport.open_sweep_panel()
+        self.app.processEvents()
+        self.assertIsNotNone(viewport._sweep_panel)
+
+        viewport._apply_sweep(
+            {"path": [[0.0, 0.0, 0.0], [0.0, 40.0, 0.0]], "steps": 12, "closed_path": False}
+        )
+        self.app.processEvents()
+        self.assertIsNone(viewport._sweep_panel)
+        kinds = [o.mesh.kind for o in viewport.scene.objects]
+        self.assertIn("sweep", kinds)
+        self.assertEqual(viewport.scene.features[-1]["op"], "sweep")
+
     def test_window_and_overlay_geometry(self):
         self.assertGreater(self.window.width(), 1000)
         self.assertTrue(self.window.topbar.isVisible())

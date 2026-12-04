@@ -63,9 +63,28 @@ claude mcp add cut-macker -- python -m cutmacker.mcp
 | `measure` | 体积与包围盒（mm³ / mm） |
 | `export_stl` | 二进制 STL 导出 |
 | `save_project` / `load_project` | `.cutm` 工程读写 |
+| `list_parameters` | 列出命名参数与求值结果 |
+| `set_parameter` | 设置参数（数字或表达式），默认立即重建 |
+| `delete_parameter` | 删除参数并重建 |
+| `rebuild` | 按当前参数重放所有特征 |
 | `undo` / `redo` | 撤销 / 重做（每个工具调用是一步） |
 
 所有尺寸单位都是 **毫米**，坐标系 Y 轴向上，草图落在 XZ 平面。
+
+## 参数化
+
+任何数字参数都可以写成表达式（引用其它参数、`pi`、`sqrt`/`sin`/`max` 等白名单函数），例如：
+
+```json
+{"name": "add_primitive", "arguments": {"kind": "box", "params": {"width": "width", "depth": "width", "height": "plate_t"}}}
+{"name": "set_parameter", "arguments": {"name": "width", "value": 80}}
+```
+
+`set_parameter` 会立刻重放特征、重建模型；换参数不会累积误差，因为实体是重新生成的，不是被拉伸的。特征按**名字**引用对象，所以重建后 id 会变、名字不变。
+
+内置示例：先 `set_parameter` 定义 `width=60`、`wall=2`、`inner="width - 2*wall"`，再让图元和孔用这些名字，之后改 `width` 就能整体缩放。
+
+表达式求值只支持数字、四则运算、幂、取模、括号和白名单函数——**不会执行任何 Python 代码**。
 
 ## 一次典型对话
 

@@ -345,7 +345,7 @@ Claude Code 里一行接上：
 claude mcp add cut-macker -- python -m cutmacker.mcp
 ```
 
-可用工具：`add_primitive`、`transform`、`boolean`、`extrude`、`sweep`、`drill_holes`、`threaded_rod`、`measure`、`export_stl`、`save_project`、`load_project`、`undo` / `redo` 等 16 个；每次建模都进撤销栈，STL 导出与 `.cutm` 保存和界面完全一致。详见 [MCP.md](MCP.md)。
+可用工具：`add_primitive`、`transform`、`boolean`、`extrude`、`sweep`、`drill_holes`、`threaded_rod`、`measure`、`export_stl`、`save_project`、`load_project`、**参数化**（`set_parameter` / `list_parameters` / `rebuild`）、`undo` / `redo` 等 20 个；每次建模都进撤销栈，改一个参数就重放特征重建整个模型，STL 导出与 `.cutm` 保存和界面完全一致。详见 [MCP.md](MCP.md)。
 
 ## 交流
 

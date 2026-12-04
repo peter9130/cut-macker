@@ -14,17 +14,22 @@ Configure it in an MCP client as: ``command: python``, ``args: -m cutmacker.mcp`
 from __future__ import annotations
 
 import json
-import math
 import sys
 from pathlib import Path
 from typing import Any, Callable
 
 from . import __version__
-from .csg import boolean_mesh
-from .geometry import History, Mesh, Object3D, Scene, Vec3, box, cone, cylinder, export_stl, make_primitive, pyramid, sphere, torus
-from .holes import Hole, drill_holes, threaded_rod
-from .sketch import SketchProfile, extrude_profile
-from .sweep import sweep_profile
+from . import build
+from .build import (
+    apply_feature,
+    find_by_name,
+    mesh_volume,
+    object_summary,
+    rebuild,
+    record,
+)
+from .geometry import History, Scene
+from .params import ParameterSet
 
 PROTOCOL_VERSION = "2025-06-18"
 SERVER_NAME = "cut-macker"
@@ -35,233 +40,106 @@ PRIMITIVES = ("box", "cylinder", "sphere", "cone", "torus", "pyramid")
 # ----------------------------------------------------------------------
 # helpers
 # ----------------------------------------------------------------------
-def _mesh_volume(mesh: Mesh) -> float:
-    total = 0.0
-    for face in mesh.faces:
-        for k in range(1, len(face) - 1):
-            a, b, c = mesh.vertices[face[0]], mesh.vertices[face[k]], mesh.vertices[face[k + 1]]
-            total += (
-                a[0] * (b[1] * c[2] - b[2] * c[1])
-                - a[1] * (b[0] * c[2] - b[2] * c[0])
-                + a[2] * (b[0] * c[1] - b[1] * c[0])
-            ) / 6.0
-    return abs(total)
-
-
-def _world(mesh: Mesh, offset: Vec3) -> list[Vec3]:
-    return [(v[0] + offset[0], v[1] + offset[1], v[2] + offset[2]) for v in mesh.vertices]
-
-
-def _object_summary(obj: Object3D, scene: Scene) -> dict:
-    lo, hi = obj.world_bounds()
-    return {
-        "id": obj.id,
-        "name": obj.name,
-        "kind": obj.mesh.kind,
-        "position": [round(v, 3) for v in obj.position],
-        "rotation": [round(v, 3) for v in obj.rotation],
-        "scale": [round(v, 3) for v in obj.scale],
-        "size": [round(hi[i] - lo[i], 3) for i in range(3)],
-        "min": [round(v, 3) for v in lo],
-        "max": [round(v, 3) for v in hi],
-        "vertices": len(obj.mesh.vertices),
-        "faces": len(obj.mesh.faces),
-        "selected": obj.id in scene.selected_ids,
-    }
-
-
-def _add_mesh(scene: Scene, mesh: Mesh, name: str, center: Vec3) -> Object3D:
-    obj = Object3D(name=name, mesh=mesh, position=center)
-    return scene.add(obj, position=center)
-
-
-def _find(scene: Scene, object_id: str) -> Object3D:
-    obj = scene.find(str(object_id))
+def _target_name(session: "Session", args: dict, key: str = "id") -> str:
+    value = args.get(key) or args.get("target")
+    if not value:
+        raise ValueError(f"需要 {key}")
+    obj = session.scene.find(str(value))
     if obj is None:
-        raise ValueError(f"找不到对象 {object_id}")
-    return obj
+        obj = next((o for o in session.scene.objects if o.name == str(value)), None)
+    if obj is None:
+        raise ValueError(f"找不到对象 {value}")
+    return obj.name
 
 
-def _profile(points: Any) -> SketchProfile:
-    if not isinstance(points, (list, tuple)) or len(points) < 3:
-        raise ValueError("轮廓至少需要三个点")
-    cleaned = []
-    for p in points:
-        if not isinstance(p, (list, tuple)) or len(p) < 2:
-            raise ValueError("轮廓点必须是 [x, z] 形式")
-        cleaned.append((float(p[0]), float(p[1])))
-    return SketchProfile(cleaned)
+def _run(session: "Session", op: str, args: dict) -> dict:
+    """Apply a feature, then keep the resolved-name version in the feature log."""
+    payload = apply_feature(session.scene, session.params, op, args)
+    record(session.scene, op, args)
+    return payload
 
 
-def _path(points: Any) -> list[Vec3]:
-    if not isinstance(points, (list, tuple)) or len(points) < 2:
-        raise ValueError("路径至少需要两个点")
-    out = []
-    for p in points:
-        if not isinstance(p, (list, tuple)) or len(p) < 3:
-            raise ValueError("路径点必须是 [x, y, z] 形式")
-        out.append((float(p[0]), float(p[1]), float(p[2])))
-    return out
-
-
-# ----------------------------------------------------------------------
-# tools
-# ----------------------------------------------------------------------
 def tool_add_primitive(session: "Session", args: dict) -> dict:
-    kind = str(args.get("kind", "")).lower()
-    if kind not in PRIMITIVES:
-        raise ValueError(f"kind 必须是 {', '.join(PRIMITIVES)} 之一")
-    params = args.get("params") or {}
-    if not isinstance(params, dict):
-        raise ValueError("params 必须是对象")
-    numeric = {k: float(v) for k, v in params.items()}
-    obj = session.scene.add_primitive(kind, params=numeric, name=args.get("name"))
-    if "position" in args:
-        obj.position = tuple(float(v) for v in args["position"])
-    session.scene.dirty = True
-    return {"object": _object_summary(obj, session.scene)}
+    return _run(session, "add_primitive", args)
 
 
 def tool_list_objects(session: "Session", args: dict) -> dict:
     return {
         "project": session.scene.name,
         "count": len(session.scene.objects),
-        "objects": [_object_summary(o, session.scene) for o in session.scene.objects],
+        "objects": [object_summary(o, session.scene) for o in session.scene.objects],
     }
 
 
 def tool_transform(session: "Session", args: dict) -> dict:
-    obj = _find(session.scene, args.get("id"))
-    for key in ("position", "rotation", "scale"):
-        if key in args and args[key] is not None:
-            values = tuple(float(v) for v in args[key])
-            if len(values) != 3:
-                raise ValueError(f"{key} 需要三个数值")
-            if key == "scale" and any(v == 0 for v in values):
-                raise ValueError("缩放不能为 0")
-            setattr(obj, key, values)
-    session.scene.dirty = True
-    return {"object": _object_summary(obj, session.scene)}
+    name = _target_name(session, args)
+    payload = _run(session, "transform", {"target": name, **{k: args[k] for k in ("position", "rotation", "scale") if k in args}})
+    return payload
 
 
 def tool_delete(session: "Session", args: dict) -> dict:
     ids = args.get("ids") or ([args["id"]] if args.get("id") else [])
     if not ids:
         raise ValueError("需要 id 或 ids")
-    existing = [i for i in ids if session.scene.find(str(i))]
-    session.scene.remove(existing)
-    session.scene.dirty = True
-    return {"removed": existing, "count": len(session.scene.objects)}
+    names = [_target_name(session, {"id": i}) for i in ids]
+    return _run(session, "delete_object", {"targets": names})
 
 
 def tool_duplicate(session: "Session", args: dict) -> dict:
-    obj = _find(session.scene, args.get("id"))
-    copies = session.scene.duplicate([obj.id])
-    session.scene.dirty = True
-    return {"objects": [_object_summary(c, session.scene) for c in copies]}
+    name = _target_name(session, args)
+    return _run(session, "duplicate_object", {"target": name})
 
 
 def tool_boolean(session: "Session", args: dict) -> dict:
-    a = _find(session.scene, args.get("a"))
-    b = _find(session.scene, args.get("b"))
-    operation = str(args.get("operation", "subtract")).lower()
-    if operation not in ("union", "subtract", "intersect"):
-        raise ValueError("operation 必须是 union / subtract / intersect")
-    mesh, center = boolean_mesh(
-        a.mesh, a.world_vertices(), b.mesh, b.world_vertices(), operation
-    )
-    keep_inputs = bool(args.get("keep_inputs", False))
-    if not keep_inputs:
-        session.scene.remove([a.id, b.id])
-    label = {"union": "合并", "subtract": "相减", "intersect": "相交"}[operation]
-    obj = _add_mesh(session.scene, mesh, f"实体 · 布尔{label}", center)
-    session.scene.select(obj)
-    session.scene.dirty = True
-    return {"object": _object_summary(obj, session.scene), "removed_inputs": not keep_inputs}
+    a = _target_name(session, {"id": args.get("a")})
+    b = _target_name(session, {"id": args.get("b")})
+    payload = {
+        "a": a,
+        "b": b,
+        "operation": str(args.get("operation", "subtract")).lower(),
+        "keep_inputs": bool(args.get("keep_inputs", False)),
+    }
+    if args.get("name"):
+        payload["name"] = args["name"]
+    return _run(session, "boolean", payload)
 
 
 def tool_extrude(session: "Session", args: dict) -> dict:
-    profile = _profile(args.get("points"))
-    height = float(args.get("height", 10.0))
-    mesh, center = extrude_profile(profile, height)
-    obj = _add_mesh(session.scene, mesh, args.get("name") or "实体 · 拉伸", center)
-    session.scene.select(obj)
-    session.scene.dirty = True
-    return {"object": _object_summary(obj, session.scene)}
+    return _run(session, "extrude", args)
 
 
 def tool_sweep(session: "Session", args: dict) -> dict:
-    profile = _profile(args.get("points"))
-    path = _path(args.get("path"))
-    mesh, center = sweep_profile(
-        profile,
-        path,
-        steps=int(args.get("steps", 48)),
-        closed_path=bool(args.get("closed_path", False)),
-    )
-    obj = _add_mesh(session.scene, mesh, args.get("name") or "实体 · 扫掠", center)
-    session.scene.select(obj)
-    session.scene.dirty = True
-    return {"object": _object_summary(obj, session.scene)}
+    return _run(session, "sweep", args)
 
 
 def tool_drill(session: "Session", args: dict) -> dict:
-    obj = _find(session.scene, args.get("id"))
-    raw = args.get("holes")
-    if not isinstance(raw, list) or not raw:
-        raise ValueError("holes 需要一个非空数组")
-    holes = []
-    for item in raw:
-        if not isinstance(item, dict):
-            raise ValueError("每个孔必须是对象")
-        holes.append(
-            Hole(
-                x=float(item.get("x", 0.0)),
-                z=float(item.get("z", 0.0)),
-                diameter=float(item.get("diameter", 10.0)),
-                depth=float(item.get("depth", 0.0)),
-                sink=str(item.get("sink", "")),
-                sink_diameter=float(item.get("sink_diameter", 0.0)),
-                sink_depth=float(item.get("sink_depth", 0.0)),
-                thread_pitch=float(item.get("thread_pitch", 0.0)),
-            )
-        )
-    mesh, center = drill_holes(obj, holes, segments=int(args.get("segments", 32)))
-    name = f"{obj.name} · 打孔"
-    session.scene.remove([obj.id])
-    new = _add_mesh(session.scene, mesh, name, center)
-    session.scene.select(new)
-    session.scene.dirty = True
-    return {"object": _object_summary(new, session.scene)}
+    name = _target_name(session, args)
+    payload = {"target": name, "holes": args.get("holes")}
+    if args.get("segments") is not None:
+        payload["segments"] = args["segments"]
+    if args.get("name"):
+        payload["name"] = args["name"]
+    return _run(session, "drill_holes", payload)
 
 
 def tool_threaded_rod(session: "Session", args: dict) -> dict:
-    mesh, center = threaded_rod(
-        radius=float(args.get("radius", 6.0)),
-        length=float(args.get("length", 40.0)),
-        pitch=float(args.get("pitch", 2.0)),
-        thread_height=args.get("thread_height"),
-        segments=int(args.get("segments", 64)),
-    )
-    obj = _add_mesh(session.scene, mesh, args.get("name") or "实体 · 螺纹杆", center)
-    session.scene.select(obj)
-    session.scene.dirty = True
-    return {"object": _object_summary(obj, session.scene)}
+    return _run(session, "threaded_rod", args)
 
 
 def tool_measure(session: "Session", args: dict) -> dict:
     target = args.get("id")
-    objs = [_find(session.scene, target)] if target else list(session.scene.objects)
+    objs = [find_by_name(session.scene, _target_name(session, {"id": target}))] if target else list(session.scene.objects)
     if not objs:
         raise ValueError("场景里没有对象")
     results = []
     for obj in objs:
         lo, hi = obj.world_bounds()
+        scale = abs(obj.scale[0] * obj.scale[1] * obj.scale[2])
         results.append(
             {
                 "id": obj.id,
                 "name": obj.name,
-                "volume_mm3": round(_mesh_volume(obj.mesh) * abs(obj.scale[0] * obj.scale[1] * obj.scale[2]), 2),
+                "volume_mm3": round(mesh_volume(obj.mesh) * scale, 2),
                 "size_mm": [round(hi[i] - lo[i], 3) for i in range(3)],
                 "center_mm": [round((lo[i] + hi[i]) / 2, 3) for i in range(3)],
             }
@@ -274,9 +152,7 @@ def tool_export_stl(session: "Session", args: dict) -> dict:
     target = Path(path).expanduser()
     if target.suffix.lower() != ".stl":
         target = target.with_suffix(".stl")
-    if not session.scene.objects:
-        raise ValueError("场景为空，没有可导出的实体")
-    triangles = export_stl(session.scene, str(target))
+    triangles = build.export(session.scene, str(target))
     return {"path": str(target), "triangles": triangles}
 
 
@@ -285,8 +161,9 @@ def tool_save_project(session: "Session", args: dict) -> dict:
     target = Path(path).expanduser()
     if target.suffix.lower() != ".cutm":
         target = target.with_suffix(".cutm")
+    session.scene.params = session.params.raw()
     session.scene.save(str(target))
-    return {"path": str(target), "objects": len(session.scene.objects)}
+    return {"path": str(target), "objects": len(session.scene.objects), "features": len(session.scene.features)}
 
 
 def tool_load_project(session: "Session", args: dict) -> dict:
@@ -296,16 +173,54 @@ def tool_load_project(session: "Session", args: dict) -> dict:
     scene = Scene.open(str(Path(path).expanduser()))
     session.scene = scene
     session.history = History(scene)
-    return {"project": scene.name, "count": len(scene.objects)}
+    session.params = ParameterSet(scene.params)
+    return {"project": scene.name, "count": len(scene.objects), "features": len(scene.features)}
+
+
+def tool_list_parameters(session: "Session", args: dict) -> dict:
+    return {"parameters": session.params.table(), "count": len(session.params)}
+
+
+def tool_set_parameter(session: "Session", args: dict) -> dict:
+    name = args.get("name")
+    value = args.get("value")
+    if name is None or value is None:
+        raise ValueError("需要 name 与 value")
+    session.params.set(str(name), value)
+    session.scene.params = session.params.raw()
+    rebuilt = None
+    if args.get("rebuild", True):
+        rebuilt = rebuild(session.scene)
+    row = next((r for r in session.params.table() if r["name"] == str(name)), None)
+    return {"parameter": row, "rebuilt": rebuilt}
+
+
+def tool_delete_parameter(session: "Session", args: dict) -> dict:
+    name = str(args.get("name") or "")
+    if not name:
+        raise ValueError("需要 name")
+    removed = session.params.delete(name)
+    if not removed:
+        raise ValueError(f"没有参数 {name}")
+    session.scene.params = session.params.raw()
+    rebuilt = rebuild(session.scene) if args.get("rebuild", True) else None
+    return {"removed": name, "rebuilt": rebuilt}
+
+
+def tool_rebuild(session: "Session", args: dict) -> dict:
+    session.scene.params = session.params.raw()
+    return rebuild(session.scene)
 
 
 def tool_undo(session: "Session", args: dict) -> dict:
     session.history.undo()
+    session.params = ParameterSet(session.scene.params)
     return {"objects": len(session.scene.objects)}
 
 
 def tool_redo(session: "Session", args: dict) -> dict:
     session.history.redo()
+    session.params = ParameterSet(session.scene.params)
     return {"objects": len(session.scene.objects)}
 
 
@@ -506,10 +421,44 @@ TOOLS: list[dict[str, Any]] = [
         "description": "重做。",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
+    {
+        "name": "list_parameters",
+        "description": "列出命名参数及其当前求值结果（含错误提示）。",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "set_parameter",
+        "description": "设置/更新命名参数（数字或表达式，如 'width - 2*wall'），默认立即重建模型。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "value": {"type": ["number", "string"]},
+                "rebuild": {"type": "boolean"},
+            },
+            "required": ["name", "value"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "delete_parameter",
+        "description": "删除命名参数，默认立即重建。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"name": {"type": "string"}, "rebuild": {"type": "boolean"}},
+            "required": ["name"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "rebuild",
+        "description": "按当前参数重放所有特征，重建整个模型；返回失败特征列表。",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 # Tools that do not change the model (no undo snapshot, no history entry).
-READ_ONLY = frozenset({"list_objects", "measure", "export_stl", "save_project", "undo", "redo"})
+READ_ONLY = frozenset({"list_objects", "measure", "export_stl", "save_project", "list_parameters", "undo", "redo"})
 
 HANDLERS: dict[str, Callable[["Session", dict], dict]] = {
     "list_objects": tool_list_objects,
@@ -526,6 +475,10 @@ HANDLERS: dict[str, Callable[["Session", dict], dict]] = {
     "export_stl": tool_export_stl,
     "save_project": tool_save_project,
     "load_project": tool_load_project,
+    "list_parameters": tool_list_parameters,
+    "set_parameter": tool_set_parameter,
+    "delete_parameter": tool_delete_parameter,
+    "rebuild": tool_rebuild,
     "undo": tool_undo,
     "redo": tool_redo,
 }
@@ -537,6 +490,7 @@ class Session:
     def __init__(self, scene: Scene | None = None) -> None:
         self.scene = scene or Scene()
         self.history = History(self.scene)
+        self.params = ParameterSet(self.scene.params)
 
 
 # ----------------------------------------------------------------------

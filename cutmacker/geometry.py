@@ -514,6 +514,10 @@ class Scene:
     def __init__(self) -> None:
         self.objects: list[Object3D] = []
         self.sketches: list[dict] = []
+        # Parametric state: named parameters and the feature log that rebuilds
+        # the solids whenever a parameter changes.
+        self.params: dict = {}
+        self.features: list[dict] = []
         self.selected_ids: set[str] = set()
         self.name = "未命名"
         self.dirty = False
@@ -644,6 +648,8 @@ class Scene:
             "name": self.name,
             "objects": [o.to_dict() for o in self.objects],
             "sketches": copy.deepcopy(self.sketches),
+            "params": copy.deepcopy(self.params),
+            "features": copy.deepcopy(self.features),
             "selected_ids": sorted(self.selected_ids),
             "_counter": self._counter,
         }
@@ -651,6 +657,8 @@ class Scene:
     def restore(self, state: dict) -> None:
         self.objects = [Object3D.from_dict(d) for d in state.get("objects", [])]
         self.sketches = copy.deepcopy(state.get("sketches", []))
+        self.params = copy.deepcopy(state.get("params", {}))
+        self.features = copy.deepcopy(state.get("features", []))
         self.name = state.get("name", "未命名")
         self._counter = state.get("_counter", 0)
         live = {o.id for o in self.objects}
@@ -666,12 +674,16 @@ class Scene:
             "units": "mm",
             "objects": [o.to_dict() for o in self.objects],
             "sketches": copy.deepcopy(self.sketches),
+            "params": copy.deepcopy(self.params),
+            "features": copy.deepcopy(self.features),
         }
 
     def load_dict(self, data: dict) -> None:
         self.name = data.get("name", "未命名")
         self.objects = [Object3D.from_dict(d) for d in data.get("objects", [])]
         self.sketches = copy.deepcopy(data.get("sketches", []))
+        self.params = copy.deepcopy(data.get("params", {}))
+        self.features = copy.deepcopy(data.get("features", []))
         self.selected_ids.clear()
         self._counter = len(self.objects)
         self.dirty = False

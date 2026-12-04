@@ -59,12 +59,25 @@ cp "$ROOT/LICENSE" "$STAGE/LICENSE.txt"
 ln -s /Applications "$STAGE/Applications"
 
 rm -f "$DIST/$NAME.dmg"
-hdiutil create \
-    -volname "Cut-Macker ${VERSION}" \
-    -srcfolder "$STAGE" \
-    -fs HFS+ \
-    -format UDZO \
-    -ov -quiet \
-    "$DIST/$NAME.dmg"
+create_dmg() {
+    hdiutil create \
+        -volname "Cut-Macker ${VERSION}" \
+        -srcfolder "$STAGE" \
+        -fs HFS+ \
+        -format UDZO \
+        -ov -quiet \
+        "$DIST/$NAME.dmg"
+}
+# hdiutil occasionally fails on a fresh runner ("Resource busy" while the
+# disk-images helper is still starting); retry a couple of times.
+if ! create_dmg; then
+    rm -f "$DIST/$NAME.dmg"
+    sleep 5
+    if ! create_dmg; then
+        rm -f "$DIST/$NAME.dmg"
+        echo "retrying without explicit filesystem" >&2
+        hdiutil create -volname "Cut-Macker ${VERSION}" -srcfolder "$STAGE" -format UDZO -ov -quiet "$DIST/$NAME.dmg"
+    fi
+fi
 hdiutil verify -quiet "$DIST/$NAME.dmg"
 echo "built $DIST/$NAME.dmg ($(du -h "$DIST/$NAME.dmg" | cut -f1))"

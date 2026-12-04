@@ -7,13 +7,14 @@ import os
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import (
     QColor,
     QFont,
     QFontMetricsF,
     QIcon,
     QKeySequence,
+    QDesktopServices,
     QPainter,
     QPen,
     QShortcut,
@@ -38,7 +39,7 @@ from .appicon import app_icon
 from .geometry import History, Scene, build_sample_scene, export_stl
 from .sidebar import SidePanel
 from .topbar import TitleBar, TopBar
-from .updater import UpdateInfo, UpdateManager, install_update
+from .updater import HOME_URL, UpdateInfo, UpdateManager, install_update
 from .viewport import Viewport
 from .widgets import InvisibleSizeGrip, TextButton, Toast, WindowBorder
 
@@ -89,7 +90,7 @@ class InfoDialog(QDialog):
         title.setStyleSheet(
             f"color: {theme.TEXT}; background: transparent; font-size: {theme.fs(17)}; font-weight: 800; letter-spacing: 1.2px;"
         )
-        sub = QLabel("三维设计  ·  v0.15.1 预览版")
+        sub = QLabel("三维设计  ·  v0.15.2 预览版")
         sub.setStyleSheet(
             f"color: {theme.MUTED}; background: transparent; font-size: {theme.fs(8)}; font-weight: 700; letter-spacing: 1.2px;"
         )
@@ -617,7 +618,7 @@ class MainWindow(QMainWindow):
 
     def _on_update_check_failed(self, message: str) -> None:
         self._manual_update_check = False
-        QMessageBox.warning(self, "检查更新失败", f"无法连接更新服务器。\n\n{message}")
+        self._show_update_network_failure("检查更新失败", message)
 
     def _on_update_available(self, info: UpdateInfo) -> None:
         if self._update_prompted_version == info.version:
@@ -673,7 +674,20 @@ class MainWindow(QMainWindow):
         self._update_progress_dialog = None
         if dialog is not None:
             dialog.close()
-        QMessageBox.warning(self, "更新失败", message)
+        self._show_update_network_failure("更新失败", message)
+
+    def _show_update_network_failure(self, title: str, message: str) -> None:
+        """Offer a manual download when GitHub / mirrors are unreachable."""
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Warning)
+        box.setWindowTitle(title)
+        box.setText("无法连接更新服务器。")
+        box.setInformativeText(f"{message}\n\n可以稍后重试，或到官网手动下载安装包。")
+        manual = box.addButton("打开官网下载", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("关闭", QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() is manual:
+            QDesktopServices.openUrl(QUrl(f"{HOME_URL}/download.html"))
 
     def _on_update_ready(self, payload) -> None:
         dialog = self._update_progress_dialog

@@ -2,7 +2,7 @@
 
 **官网**：[cut-macker.zoogle.ltd](https://cut-macker.zoogle.ltd/) · **发布页**：[GitHub Releases](https://github.com/peter9130/cut-macker/releases) · **出品**：[Zoogle](https://www.zoogle.ltd/)
 
-一个用 **Python 3 + PyQt6** 重做的、界面接近 **Autodesk 123D Design** 的跨平台 3D 建模软件预览版。v0.15.1 在中文界面、16 px 圆角桌面窗口和克制视觉的基础上，补上了 **2D 草图 + 拉伸/旋转成型/放样**、**图案/对齐**、**布尔运算**、**抽壳**、**倒角**、**三维文字**、**推拉**、**分割** 与 **按屏幕分辨率自动缩放字体/界面**；基础建模链路（图元、草图、图案、对齐、布尔、抽壳、倒角、文字、推拉、分割、旋转成型、放样、选择、移动、旋转、缩放、圆角、材质、撤销、保存、导出 STL）全部可用。
+一个用 **Python 3 + PyQt6** 重做的、界面接近 **Autodesk 123D Design** 的跨平台 3D 建模软件预览版。v0.15.2 在中文界面、16 px 圆角桌面窗口和克制视觉的基础上，补上了 **2D 草图 + 拉伸/旋转成型/放样**、**图案/对齐**、**布尔运算**、**抽壳**、**倒角**、**三维文字**、**推拉**、**分割** 与 **按屏幕分辨率自动缩放字体/界面**；基础建模链路（图元、草图、图案、对齐、布尔、抽壳、倒角、文字、推拉、分割、旋转成型、放样、选择、移动、旋转、缩放、圆角、材质、撤销、保存、导出 STL）全部可用。
 
 ![Cut-Macker 中文圆角窗口](screenshots/cut-macker-window.png)
 
@@ -21,6 +21,8 @@
 | Linux x64 | `Cut-Macker-<版本>-Linux-x86_64.tar.gz`（解压后 `./Cut-Macker/Cut-Macker`） |
 
 > 官网 [cut-macker.zoogle.ltd](https://cut-macker.zoogle.ltd/download.html) 的下载按钮会自动解析 GitHub 最新 Release，并识别当前系统架构。
+
+> **国内网络**：应用内的「检查更新」会先读官网的 [`update/latest.json`](https://cut-macker.zoogle.ltd/update/latest.json)，读不到才回退 GitHub API；下载会依次尝试直连与镜像，并且始终用 SHA-256 校验。若仍然连不上，直接到[下载页](https://cut-macker.zoogle.ltd/download.html)手动下载即可。
 
 macOS 用 DMG（内含「拖到应用程序」快捷方式），Windows 用 Inno Setup 安装程序。包由 GitHub Actions 在推送 tag 时自动构建并发布（PyInstaller + 各平台原生 runner），
 详见 [`.github/workflows/release.yml`](.github/workflows/release.yml)；`SHA256SUMS.txt` 可校验下载。

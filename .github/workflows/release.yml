@@ -201,3 +201,26 @@ jobs:
           fail_on_unmatched_files: true
           draft: false
           prerelease: false
+
+      - name: Refresh update manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ needs.meta.outputs.tag }}"
+          git fetch --depth=1 origin master
+          git checkout -B master origin/master
+          python packaging/make_update_manifest.py --tag "$tag"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/update/latest.json
+          if git diff --cached --quiet; then
+            echo "update manifest unchanged"
+            exit 0
+          fi
+          git commit -m "chore: 更新更新清单 ${tag}"
+          for attempt in 1 2 3; do
+            if git push origin master; then exit 0; fi
+            git pull --rebase origin master
+          done
+          echo "::error::could not push the update manifest"
+          exit 1
